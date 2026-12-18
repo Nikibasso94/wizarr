@@ -9,7 +9,9 @@ gives the browser the same wizard access the invitation gave.
 
 from __future__ import annotations
 
-from flask import current_app, url_for
+from urllib.parse import urlparse
+
+from flask import current_app, request, url_for
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
 from app.extensions import db
@@ -56,3 +58,17 @@ def guide_url(user: User, base_url: str | None = None) -> str:
     if base_url:
         return base_url.rstrip("/") + url_for("wizard.guide_link", token=token)
     return url_for("wizard.guide_link", token=token, _external=True)
+
+
+def admin_base_url() -> str:
+    """Scheme and host the admin opened Wizarr at, for links in emails.
+
+    Invite links use the same source: the HTMX current URL, which is right
+    even behind a reverse proxy without ProxyFix.
+    """
+    current_url = request.headers.get("HX-Current-URL")
+    if current_url:
+        parsed = urlparse(current_url)
+        if parsed.scheme and parsed.netloc:
+            return f"{parsed.scheme}://{parsed.netloc}"
+    return request.host_url.rstrip("/")

@@ -1267,7 +1267,7 @@ class EmailLog(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     to_email = db.Column(db.String, nullable=False)
     subject = db.Column(db.String, nullable=False)
-    # "invite" | "reminder" | "custom" | "test"
+    # "invite" | "reminder" | "custom" | "test" | "account"
     kind = db.Column(db.String, nullable=False)
     # "sent" | "failed"
     status = db.Column(db.String, nullable=False)
@@ -1292,7 +1292,7 @@ class AccountCheck(db.Model):
     checked_at = db.Column(
         db.DateTime, default=lambda: datetime.now(UTC), nullable=False, index=True
     )
-    # "join" | "manual"
+    # "join" | "manual" | "forced" (an admin fix)
     source = db.Column(db.String, nullable=False)
     # See app.services.account_check for the values.
     status = db.Column(db.String, nullable=False)
