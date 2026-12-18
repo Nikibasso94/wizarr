@@ -737,6 +737,72 @@ def sync_all_ldap_users():
     )
 
 
+ACCOUNT_CHECK_PAGE_SIZE = 50
+
+
+@settings_bp.route("/account-check", methods=["GET"])
+@login_required
+def account_check_settings():
+    """Account Check page: were the invited accounts really created?"""
+    return render_template("settings/account_check.html")
+
+
+def _account_check_table(summary: dict[str, int] | None = None):
+    from ...models import AccountCheck
+    from ...services import account_check
+
+    status = request.values.get("status") or ""
+    source = request.values.get("source") or ""
+
+    query = AccountCheck.query
+    if status == "problems":
+        query = query.filter(AccountCheck.status.in_(account_check.PROBLEM_STATUSES))
+    elif status:
+        query = query.filter(AccountCheck.status == status)
+    if source:
+        query = query.filter(AccountCheck.source == source)
+
+    page = max(request.values.get("page", default=1, type=int) or 1, 1)
+    total = query.order_by(None).count()
+    total_pages = max(math.ceil(total / ACCOUNT_CHECK_PAGE_SIZE), 1)
+    page = min(page, total_pages)
+    offset = (page - 1) * ACCOUNT_CHECK_PAGE_SIZE
+    checks = (
+        query.order_by(AccountCheck.checked_at.desc(), AccountCheck.id.desc())
+        .offset(offset)
+        .limit(ACCOUNT_CHECK_PAGE_SIZE)
+        .all()
+    )
+
+    return render_template(
+        "tables/account_check_card.html",
+        checks=checks,
+        summary=summary,
+        page=page,
+        total_pages=total_pages,
+        total=total,
+        start_index=offset + 1 if checks else 0,
+        end_index=offset + len(checks),
+    )
+
+
+@settings_bp.route("/account-check/table", methods=["GET"])
+@login_required
+def account_check_table():
+    """Paginated, filterable table of account checks (HTMX)."""
+    return _account_check_table()
+
+
+@settings_bp.route("/account-check/run", methods=["POST"])
+@login_required
+def account_check_run():
+    """Check every invited account now, then show the table with a summary."""
+    from ...services.account_check import run_manual_check
+
+    summary = run_manual_check()
+    return _account_check_table(summary=summary)
+
+
 SENT_EMAILS_PAGE_SIZE = 50
 
 

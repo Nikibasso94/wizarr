@@ -295,6 +295,11 @@ def cleanup_email_logs(app=None):
             days=EMAIL_LOG_RETENTION_DAYS
         )
         deleted = EmailLog.query.filter(EmailLog.sent_at < cutoff).delete()
+
+        # Account checks are diagnostic records too: same retention.
+        from app.models import AccountCheck
+
+        AccountCheck.query.filter(AccountCheck.checked_at < cutoff).delete()
         db.session.commit()
 
         if deleted:

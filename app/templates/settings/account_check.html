@@ -1,0 +1,69 @@
+<section class="animate__animated animate__fadeIn">
+  <div class="p-6 space-y-6">
+    <!-- Page Header -->
+    <div class="border-b border-gray-200 dark:border-gray-700 pb-6">
+      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ _("Account Check") }}</h1>
+      <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        {{ _("Shows whether the accounts of accepted invitations were really created. Each accepted invitation is checked automatically one minute after the join, and failed joins are recorded with their error. \"Check now\" reads the users of every media server and checks every account that came from an invitation. Entries older than 90 days are removed automatically.") }}
+      </p>
+    </div>
+    <!-- Filters and action -->
+    <div class="flex flex-wrap items-end gap-4">
+      <div>
+        <label for="account_check_status_filter"
+               class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">{{ _("Status") }}</label>
+        <select id="account_check_status_filter"
+                name="status"
+                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block w-full sm:w-52 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                hx-get="{{ url_for('settings.account_check_table') }}"
+                hx-trigger="change"
+                hx-target="#account_check_table"
+                hx-swap="outerHTML settle:0ms"
+                hx-include="#account_check_source_filter">
+          <option value="">{{ _("All") }}</option>
+          <option value="problems">{{ _("Problems only") }}</option>
+          <option value="ok">{{ _("OK") }}</option>
+          <option value="join_failed">{{ _("Creation failed") }}</option>
+          <option value="missing_on_server">{{ _("Missing on server") }}</option>
+          <option value="missing_in_wizarr">{{ _("Not linked in Wizarr") }}</option>
+          <option value="check_failed">{{ _("Check failed") }}</option>
+          <option value="pending">{{ _("Pending") }}</option>
+        </select>
+      </div>
+      <div>
+        <label for="account_check_source_filter"
+               class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">{{ _("Source") }}</label>
+        <select id="account_check_source_filter"
+                name="source"
+                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block w-full sm:w-40 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                hx-get="{{ url_for('settings.account_check_table') }}"
+                hx-trigger="change"
+                hx-target="#account_check_table"
+                hx-swap="outerHTML settle:0ms"
+                hx-include="#account_check_status_filter">
+          <option value="">{{ _("All") }}</option>
+          <option value="join">{{ _("Invitation") }}</option>
+          <option value="manual">{{ _("Manual check") }}</option>
+        </select>
+      </div>
+      <button type="button"
+              hx-post="{{ url_for('settings.account_check_run') }}"
+              hx-target="#account_check_table"
+              hx-swap="outerHTML settle:0ms"
+              hx-include="#account_check_status_filter,#account_check_source_filter"
+              hx-disabled-elt="this"
+              class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-primary hover:bg-primary_hover disabled:opacity-60 rounded-lg">
+        {{ _("Check now") }}
+      </button>
+    </div>
+    <!-- Table (lazy-loaded) -->
+    <div hx-get="{{ url_for('settings.account_check_table') }}"
+         hx-trigger="load"
+         hx-target="#account_check_table"
+         hx-swap="outerHTML settle:0ms"
+         hx-include="#account_check_status_filter,#account_check_source_filter">
+      <div id="account_check_table"
+           class="text-center py-8 text-gray-500 dark:text-gray-400">{{ _("Loading...") }}</div>
+    </div>
+  </div>
+</section>

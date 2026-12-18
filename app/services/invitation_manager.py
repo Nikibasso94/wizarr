@@ -8,6 +8,7 @@ from flask import session
 
 from app.extensions import db
 from app.models import Identity, Invitation, MediaServer, User
+from app.services import account_check
 from app.services.media.service import get_client_for_media_server
 
 
@@ -165,11 +166,20 @@ class InvitationManager:
                         ):
                             invitation.used_by = user  # type: ignore
                         mark_server_used(invitation, server.id, user)
+                    account_check.after_join(
+                        code, server, username=username, email=email
+                    )
                 else:
                     errors.append(f"{server.name} ({server.server_type}): {msg}")
+                    account_check.record_join_failure(
+                        code, server, username=username, email=email, error=msg
+                    )
 
             except Exception as e:
                 errors.append(f"{server.name} ({server.server_type}): {e!s}")
+                account_check.record_join_failure(
+                    code, server, username=username, email=email, error=str(e)
+                )
 
         # Return results
         if success_count > 0:

@@ -9,6 +9,7 @@ from typing import Any
 from flask import session, url_for
 
 from app.models import Invitation, MediaServer
+from app.services import account_check
 from app.services.media.service import get_client_for_media_server
 from app.services.ombi_client import invite_user_to_connections
 
@@ -174,6 +175,12 @@ class InvitationWorkflow(ABC):
                         ):
                             invitation.used_by = user  # type: ignore
                         mark_server_used(invitation, server.id, user)
+                    account_check.after_join(
+                        invitation_code,
+                        server,
+                        username=form_data.get("username", ""),
+                        email=form_data.get("email", ""),
+                    )
 
                     # Invite user to connected external services (Ombi/Overseerr)
                     try:
@@ -200,9 +207,23 @@ class InvitationWorkflow(ABC):
                         )
                 else:
                     failed.append(result)
+                    account_check.record_join_failure(
+                        invitation_code,
+                        server,
+                        username=form_data.get("username", ""),
+                        email=form_data.get("email", ""),
+                        error=msg,
+                    )
 
             except Exception as e:
                 self.logger.error(f"Failed to process server {server.name}: {e}")
+                account_check.record_join_failure(
+                    invitation_code,
+                    server,
+                    username=form_data.get("username", ""),
+                    email=form_data.get("email", ""),
+                    error=str(e),
+                )
                 failed.append(
                     ServerResult(
                         server=server,
