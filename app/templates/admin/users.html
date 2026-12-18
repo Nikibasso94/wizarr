@@ -161,6 +161,14 @@
                 class="text-white bg-primary hover:bg-primary_hover focus:ring-4 focus:outline-none focus:ring-primary_hover font-medium rounded-lg text-sm px-3 py-2">
           {{ _("Email") }}
         </button>
+        <button hx-get="/users/email-modal?preset=guide"
+                hx-include=".link-check:checked"
+                hx-target="#modal-user"
+                hx-swap="innerHTML"
+                title="{{ _('Email the selected users a link to the setup guides') }}"
+                class="text-white bg-primary hover:bg-primary_hover focus:ring-4 focus:outline-none focus:ring-primary_hover font-medium rounded-lg text-sm px-3 py-2">
+          {{ _("Send guides") }}
+        </button>
         <button hx-post="/users/bulk-delete"
                 hx-include=".link-check:checked"
                 hx-swap="none"

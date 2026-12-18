@@ -45,7 +45,8 @@ def restrict_wizard():
     Requirement 13.2: Session expiration checks with user-friendly error messages.
     """
     # The help page has no protected content, so everyone can open it.
-    if request.endpoint == "wizard.no_access":
+    # A guide link checks its own signed token, then grants access.
+    if request.endpoint in ("wizard.no_access", "wizard.guide_link"):
         return None
 
     # Skip further checks if the ACL feature is disabled
@@ -912,6 +913,28 @@ def no_access():
     steps of each server type. This page never redirects.
     """
     return render_template("wizard/no_access.html", guides=public_wizard_guides())
+
+
+@wizard_bp.route("/guide/<token>")
+def guide_link(token: str):
+    """Reopen the post-invite guides from a link an admin emailed.
+
+    The token names an existing user (see app.services.guide_link). The
+    browser gets the wizard access of that user's invitation, so the guides
+    show the same servers or bundle as when the user first signed up.
+    """
+    from app.services.guide_link import load_guide_user
+
+    user = load_guide_user(token)
+    if user is None:
+        return render_template(
+            "wizard/no_access.html", guides=public_wizard_guides(), link_error=True
+        ), 400
+
+    session.pop("wizard_server_order", None)
+    session.pop("wizard_bundle_id", None)
+    session["wizard_access"] = user.code
+    return redirect(url_for("wizard.post_wizard"))
 
 
 @wizard_bp.route("/<server>/<int:idx>")
