@@ -1085,14 +1085,49 @@ def email_users_modal():
     template_id = request.args.get("template_id", type=int)
     selected = db.session.get(EmailTemplate, template_id) if template_id else None
 
+    subject = selected.subject if selected else ""
+    body = selected.body if selected else ""
+    if not selected and request.args.get("preset") == "guide":
+        subject, body = _guide_email_preset()
+
     return render_template(
         "_partials/email_users_modal.html",
         uids=uids,
         users=users,
         templates=templates,
-        subject=selected.subject if selected else "",
-        body=selected.body if selected else "",
+        subject=subject,
+        body=body,
     )
+
+
+def _guide_email_preset() -> tuple[str, str]:
+    """Default subject and body of the "Send guides" email.
+
+    The admin can edit both before sending. {{guide_link}} becomes each
+    user's own link to the wizard guides.
+    """
+    subject = _("Your setup guide")
+    body = _(
+        "Hi {{username}},\n\n"
+        "here is the link to the setup guide for your media server account:\n\n"
+        "[Open the setup guide]({{guide_link}})\n\n"
+        "The link works for 30 days."
+    )
+    return subject, body
+
+
+def _admin_base_url() -> str:
+    """Scheme and host the admin opened Wizarr at, for links in emails.
+
+    Invite links use the same source: the HTMX current URL, which is right
+    even behind a reverse proxy without ProxyFix.
+    """
+    current_url = request.headers.get("HX-Current-URL")
+    if current_url:
+        parsed = urlparse(current_url)
+        if parsed.scheme and parsed.netloc:
+            return f"{parsed.scheme}://{parsed.netloc}"
+    return request.host_url.rstrip("/")
 
 
 @admin_bp.get("/users/email-templates/<int:template_id>")
@@ -1135,7 +1170,12 @@ def send_users_email():
 
     from app.services.custom_email import render_custom_email
     from app.services.email import EmailSendError, send_email
+    from app.services.guide_link import guide_url
     from app.services.user_email import resolve_recipient_email
+
+    # Only make guide links when the message uses them.
+    wants_guide_link = "guide_link" in subject or "guide_link" in body
+    base_url = _admin_base_url() if wants_guide_link else None
 
     users = User.query.filter(User.id.in_(uids)).all()
 
@@ -1151,7 +1191,12 @@ def send_users_email():
             continue
         seen_emails.add(to_email.lower())
         try:
-            rendered_subject, html, text = render_custom_email(subject, body, user)
+            extra = (
+                {"guide_link": guide_url(user, base_url)} if wants_guide_link else None
+            )
+            rendered_subject, html, text = render_custom_email(
+                subject, body, user, extra
+            )
             send_email(to_email, rendered_subject, html, text, kind="custom")
             sent.append(to_email)
         except EmailSendError as exc:

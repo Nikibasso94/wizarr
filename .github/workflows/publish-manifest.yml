@@ -8,6 +8,8 @@ on:
 
 jobs:
   build:
+    # Needs the upstream SPONSORS_TOKEN secret; skip on forks.
+    if: github.repository == 'wizarrrr/wizarr'
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ secrets.SPONSORS_TOKEN }}

@@ -1,0 +1,93 @@
+{% macro status_label(status) -%}
+  {% if status == "ok" %}
+    {{ _("OK") }}
+  {% elif status == "join_failed" %}
+    {{ _("Creation failed") }}
+  {% elif status == "missing_on_server" %}
+    {{ _("Missing on server") }}
+  {% elif status == "missing_in_wizarr" %}
+    {{ _("Not linked in Wizarr") }}
+  {% elif status == "check_failed" %}
+    {{ _("Check failed") }}
+  {% elif status == "pending" %}
+    {{ _("Pending") }}
+  {% else %}
+    {{ status }}
+  {% endif %}
+{%- endmacro %}
+{% macro status_badge(status) -%}
+  {% if status == "ok" %}
+    {% set color = "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400" %}
+  {% elif status == "pending" %}
+    {% set color = "bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-300" %}
+  {% elif status == "check_failed" %}
+    {% set color = "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400" %}
+  {% else %}
+    {% set color = "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400" %}
+  {% endif %}
+  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap {{ color }}">{{ status_label(status) }}</span>
+{%- endmacro %}
+<div id="account_check_table">
+  {% if summary is not none %}
+    <div class="mb-4 p-3 text-sm rounded-lg bg-gray-50 text-gray-800 dark:bg-gray-700/50 dark:text-gray-200"
+         role="status">
+      {% if summary %}
+        <span class="font-medium">{{ _("Check finished:") }}</span>
+        {% for status, count in summary|dictsort %}
+          <span class="ms-2">{{ status_badge(status) }} {{ count }}</span>
+        {% endfor %}
+      {% else %}
+        {{ _("Check finished: there are no accounts from invitations to check.") }}
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if checks %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
+        <thead class="text-xs text-gray-500 uppercase dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
+          <tr>
+            <th scope="col" class="py-3 pr-4">{{ _("Account") }}</th>
+            <th scope="col" class="py-3 pr-4">{{ _("Server") }}</th>
+            <th scope="col" class="py-3 pr-4">{{ _("Invite") }}</th>
+            <th scope="col" class="py-3 pr-4">{{ _("Status") }}</th>
+            <th scope="col" class="py-3 pr-4">{{ _("Source") }}</th>
+            <th scope="col" class="py-3 pr-4">{{ _("Checked") }}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+          {% for check in checks %}
+            <tr>
+              <td class="py-3 pr-4">
+                {{ check.username or "—" }}
+                {% if check.email %}<p class="text-xs text-gray-500 dark:text-gray-400">{{ check.email }}</p>{% endif %}
+              </td>
+              <td class="py-3 pr-4">{{ check.server_name or "—" }}</td>
+              <td class="py-3 pr-4 font-mono text-xs">{{ check.invite_code or "—" }}</td>
+              <td class="py-3 pr-4">
+                {{ status_badge(check.status) }}
+                {% if check.detail %}
+                  <p class="mt-1 text-xs text-gray-600 dark:text-gray-400 max-w-md break-words">{{ check.detail }}</p>
+                {% endif %}
+              </td>
+              <td class="py-3 pr-4">
+                {% if check.source == "join" %}
+                  {{ _("Invitation") }}
+                {% else %}
+                  {{ _("Manual check") }}
+                {% endif %}
+              </td>
+              <td class="py-3 pr-4 whitespace-nowrap">{{ check.checked_at|human_date }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-center py-8 text-gray-500 dark:text-gray-400">{{ _("No account checks yet.") }}</p>
+  {% endif %}
+  {% from "tables/_pagination.html" import pager %}
+  {{ pager(page, total_pages, total, start_index, end_index,
+    url=url_for('settings.account_check_table'),
+    target="#account_check_table",
+    include="#account_check_status_filter,#account_check_source_filter") }}
+</div>

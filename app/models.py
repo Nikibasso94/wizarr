@@ -1277,6 +1277,37 @@ class EmailLog(db.Model):
     )
 
 
+class AccountCheck(db.Model):
+    """The result of one check that an invited account exists.
+
+    A row is written when someone accepts an invitation (source "join") and
+    for each account an admin checks from the Account Check page (source
+    "manual"). The server name, code, username and email are copies, so a
+    row still tells what happened after the server or invite is deleted.
+    """
+
+    __tablename__ = "account_check"
+
+    id = db.Column(db.Integer, primary_key=True)
+    checked_at = db.Column(
+        db.DateTime, default=lambda: datetime.now(UTC), nullable=False, index=True
+    )
+    # "join" | "manual"
+    source = db.Column(db.String, nullable=False)
+    # See app.services.account_check for the values.
+    status = db.Column(db.String, nullable=False)
+    invite_code = db.Column(db.String, nullable=True)
+    server_id = db.Column(
+        db.Integer,
+        db.ForeignKey("media_server.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    server_name = db.Column(db.String, nullable=True)
+    username = db.Column(db.String, nullable=True)
+    email = db.Column(db.String, nullable=True)
+    detail = db.Column(db.Text, nullable=True)
+
+
 class LDAPGroup(db.Model):
     """LDAP groups available for invitation assignment."""
 

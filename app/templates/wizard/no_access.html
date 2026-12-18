@@ -13,6 +13,12 @@
           <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
             {{ _("Setup Guide") }}
           </h1>
+          {% if link_error %}
+            <p class="p-3 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-700 dark:text-red-400"
+               role="alert">
+              {{ _("This guide link is invalid or has expired. Ask the server administrator for a new one.") }}
+            </p>
+          {% endif %}
           {% if guides %}
             <p class="text-sm text-gray-600 dark:text-gray-400">{{ _("Select your server to open its setup guide.") }}</p>
             <div class="space-y-3">

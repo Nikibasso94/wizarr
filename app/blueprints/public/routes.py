@@ -17,6 +17,7 @@ from flask_babel import gettext as _
 
 from app.extensions import db, limiter
 from app.models import Invitation, MediaServer, Settings, User
+from app.services import account_check
 from app.services.invites import is_invite_valid
 from app.services.media.jellyfin import login_screen_policy
 from app.services.media.plex import PlexInvitationError, handle_oauth_token
@@ -207,6 +208,7 @@ def join():
                     code=code,
                     error=e.message,
                 )
+                account_check.record_join_failure(code, server, error=e.message)
                 name_setting = Settings.query.filter_by(key="server_name").first()
                 server_name = name_setting.value if name_setting else None
 
@@ -224,6 +226,7 @@ def join():
                     code=code,
                     error=str(e),
                 )
+                account_check.record_join_failure(code, server, error=str(e))
                 name_setting = Settings.query.filter_by(key="server_name").first()
                 server_name = name_setting.value if name_setting else None
 
@@ -509,11 +512,15 @@ def password_prompt(code):
 
                 invitation.used_by = invitation.used_by or new_user
                 mark_server_used(invitation, srv.id)
+                account_check.after_join(code, srv, username=username, email=email)
             except Exception as exc:
                 db.session.rollback()
                 import logging
 
                 logging.error("Failed to provision user on %s: %s", srv.name, exc)
+                account_check.record_join_failure(
+                    code, srv, username=username, email=email, error=str(exc)
+                )
 
         session["wizard_access"] = code
         return redirect(url_for("wizard.start"))

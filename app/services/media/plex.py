@@ -1777,6 +1777,12 @@ def handle_oauth_token(app, token: str, code: str) -> None:
 
                 mark_server_used(inv, server_id, new_user)
 
+            from app.services import account_check
+
+            account_check.after_join(
+                code, server, username=account.username or "", email=email or ""
+            )
+
             # Pass only what we need: server credentials and Flask app instance
             # Use the specific server being processed for this invitation
             post_setup_client = PlexClient(media_server=server)
