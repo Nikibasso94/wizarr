@@ -108,11 +108,19 @@ def record_join_failure(
 
 
 def after_join(
-    code: str, server: MediaServer, *, username: str = "", email: str = ""
+    code: str,
+    server: MediaServer,
+    *,
+    username: str = "",
+    email: str = "",
+    source: str = "join",
 ) -> None:
-    """Record a successful join, then confirm the account in the background."""
+    """Record a successful join, then confirm the account in the background.
+
+    *source* is "join" for an invitee, "forced" for an admin's forced creation.
+    """
     row = _add_row(
-        source="join",
+        source=source,
         status=PENDING,
         invite_code=code,
         server_id=server.id,

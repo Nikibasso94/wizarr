@@ -774,9 +774,16 @@ def _account_check_table(summary: dict[str, int] | None = None):
         .all()
     )
 
+    from ...models import Invitation, MediaServer
+
+    server_types = {s.id: s.server_type for s in MediaServer.query.all()}
+    invite_codes = {code.lower() for (code,) in db.session.query(Invitation.code).all()}
+
     return render_template(
         "tables/account_check_card.html",
         checks=checks,
+        server_types=server_types,
+        invite_codes=invite_codes,
         summary=summary,
         page=page,
         total_pages=total_pages,
@@ -801,6 +808,36 @@ def account_check_run():
 
     summary = run_manual_check()
     return _account_check_table(summary=summary)
+
+
+@settings_bp.route("/account-check/<int:check_id>/create", methods=["POST"])
+@login_required
+def account_check_create(check_id: int):
+    """Create the missing account of an account check (HTMX fragment)."""
+    from ...models import AccountCheck
+    from ...services.account_repair import force_create
+    from ...services.guide_link import admin_base_url
+
+    check = db.get_or_404(AccountCheck, check_id)
+    result = force_create(
+        check,
+        username=request.form.get("username", ""),
+        email=request.form.get("email", ""),
+        base_url=admin_base_url(),
+    )
+    return render_template("_partials/account_repair_result.html", result=result)
+
+
+@settings_bp.route("/account-check/<int:check_id>/link", methods=["POST"])
+@login_required
+def account_check_link(check_id: int):
+    """Link a server account to its invitation (HTMX fragment)."""
+    from ...models import AccountCheck
+    from ...services.account_repair import link_to_invite
+
+    check = db.get_or_404(AccountCheck, check_id)
+    result = link_to_invite(check)
+    return render_template("_partials/account_repair_result.html", result=result)
 
 
 SENT_EMAILS_PAGE_SIZE = 50

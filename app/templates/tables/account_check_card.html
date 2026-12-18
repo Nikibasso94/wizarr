@@ -68,10 +68,68 @@
                 {% if check.detail %}
                   <p class="mt-1 text-xs text-gray-600 dark:text-gray-400 max-w-md break-words">{{ check.detail }}</p>
                 {% endif %}
+                {% set can_fix = check.server_id in server_types and check.invite_code and check.invite_code|lower in invite_codes %}
+                {% if can_fix and check.status in ("join_failed", "missing_on_server") %}
+                  {% set is_plex = server_types[check.server_id] == "plex" %}
+                  <details class="mt-2 max-w-md">
+                    <summary class="cursor-pointer text-xs font-medium text-primary hover:underline">
+                      {{ _("Resend Plex invite") if is_plex else _("Create account") }}
+                    </summary>
+                    <div id="repair-{{ check.id }}">
+                      <form hx-post="{{ url_for('settings.account_check_create', check_id=check.id) }}"
+                            hx-target="#repair-{{ check.id }}"
+                            hx-swap="innerHTML"
+                            hx-disabled-elt="find button"
+                            class="mt-2 space-y-2">
+                        <p class="text-xs text-gray-600 dark:text-gray-400">
+                          {% if is_plex %}
+                            {{ _("Plex sends the share invite of this invitation to the email of the user's Plex account.") }}
+                          {% elif server_types[check.server_id] in ("jellyfin", "emby") %}
+                            {{ _("Creates the account with the invitation's settings and a random password, then emails the user a link to choose a password.") }}
+                          {% else %}
+                            {{ _("Creates the account with the invitation's settings and a temporary password, then emails the user the username and password.") }}
+                          {% endif %}
+                        </p>
+                        {% if not is_plex %}
+                          <input type="text"
+                                 name="username"
+                                 value="{{ check.username or '' }}"
+                                 placeholder="{{ _('Username') }}"
+                                 required
+                                 class="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg block w-full p-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        {% endif %}
+                        <input type="email"
+                               name="email"
+                               value="{{ check.email or '' }}"
+                               placeholder="{{ _('Email') }}"
+                               required
+                               class="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg block w-full p-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        <button type="submit"
+                                class="px-3 py-1.5 text-xs font-medium text-white bg-primary hover:bg-primary_hover disabled:opacity-60 rounded-lg">
+                          {{ _("Send invite") if is_plex else _("Create and email") }}
+                        </button>
+                      </form>
+                    </div>
+                  </details>
+                {% elif can_fix and check.status == "missing_in_wizarr" %}
+                  <div id="repair-{{ check.id }}">
+                    <button type="button"
+                            hx-post="{{ url_for('settings.account_check_link', check_id=check.id) }}"
+                            hx-target="#repair-{{ check.id }}"
+                            hx-swap="innerHTML"
+                            hx-disabled-elt="this"
+                            hx-confirm="{{ _('Link this account to its invitation? It gets the expiry of the invitation.') }}"
+                            class="mt-2 px-3 py-1.5 text-xs font-medium text-white bg-primary hover:bg-primary_hover disabled:opacity-60 rounded-lg">
+                      {{ _("Link to invite") }}
+                    </button>
+                  </div>
+                {% endif %}
               </td>
               <td class="py-3 pr-4">
                 {% if check.source == "join" %}
                   {{ _("Invitation") }}
+                {% elif check.source == "forced" %}
+                  {{ _("Admin fix") }}
                 {% else %}
                   {{ _("Manual check") }}
                 {% endif %}

@@ -1116,20 +1116,6 @@ def _guide_email_preset() -> tuple[str, str]:
     return subject, body
 
 
-def _admin_base_url() -> str:
-    """Scheme and host the admin opened Wizarr at, for links in emails.
-
-    Invite links use the same source: the HTMX current URL, which is right
-    even behind a reverse proxy without ProxyFix.
-    """
-    current_url = request.headers.get("HX-Current-URL")
-    if current_url:
-        parsed = urlparse(current_url)
-        if parsed.scheme and parsed.netloc:
-            return f"{parsed.scheme}://{parsed.netloc}"
-    return request.host_url.rstrip("/")
-
-
 @admin_bp.get("/users/email-templates/<int:template_id>")
 @login_required
 def load_email_template(template_id: int):
@@ -1170,12 +1156,12 @@ def send_users_email():
 
     from app.services.custom_email import render_custom_email
     from app.services.email import EmailSendError, send_email
-    from app.services.guide_link import guide_url
+    from app.services.guide_link import admin_base_url, guide_url
     from app.services.user_email import resolve_recipient_email
 
     # Only make guide links when the message uses them.
     wants_guide_link = "guide_link" in subject or "guide_link" in body
-    base_url = _admin_base_url() if wants_guide_link else None
+    base_url = admin_base_url() if wants_guide_link else None
 
     users = User.query.filter(User.id.in_(uids)).all()
 

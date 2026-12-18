@@ -2,6 +2,9 @@ import datetime
 import logging
 import secrets
 import string
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 
 from sqlalchemy import and_, or_  # type: ignore
@@ -25,6 +28,24 @@ CODESET = string.ascii_uppercase + string.digits
 CODESIZE = MAX_CODESIZE
 
 
+# Codes an admin forces an account for (Account Check). Inside
+# ``forced_invite`` a used or expired invitation still counts as valid, so
+# the normal join code can create the account with the invite's settings.
+_forced_codes: ContextVar[frozenset[str]] = ContextVar(
+    "forced_invite_codes", default=frozenset()
+)
+
+
+@contextmanager
+def forced_invite(code: str) -> Iterator[None]:
+    """Treat invitation *code* as valid in this block, even if used or expired."""
+    token = _forced_codes.set(_forced_codes.get() | {code.lower()})
+    try:
+        yield
+    finally:
+        _forced_codes.reset(token)
+
+
 def _generate_code() -> str:
     """Generate a random invite code using the full *maximum* length (10 characters)."""
     return "".join(secrets.choice(CODESET) for _ in range(MAX_CODESIZE))
@@ -41,6 +62,8 @@ def is_invite_valid(code: str) -> tuple[bool, str]:
     ).first()
     if not invitation:
         return False, "Invalid code"
+    if code.lower() in _forced_codes.get():
+        return True, "okay"
     now = datetime.datetime.now(datetime.UTC)
     # Make database datetime timezone-aware (assumes UTC) for comparison
     if invitation.expires:
