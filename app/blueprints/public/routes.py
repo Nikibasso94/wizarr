@@ -487,7 +487,14 @@ def password_prompt(code):
                 elif srv.server_type in ("audiobookshelf", "romm"):
                     uid = client.create_user(username, pw, email=email)
                 else:
-                    continue  # unknown server type
+                    # Kavita, Komga, Navidrome, ...: the normal join of the
+                    # server applies the invite's libraries, permissions and
+                    # expiry and makes the Wizarr row. Before, these servers
+                    # were skipped without any error.
+                    _join_other_server(
+                        client, srv, invitation, username, email, pw, code
+                    )
+                    continue
 
                 # set library permissions (simplified: full access)
 
@@ -527,6 +534,45 @@ def password_prompt(code):
 
     # GET request – show form
     return render_template("choose-password.html", code=code)
+
+
+def _join_other_server(client, srv, invitation, username, email, password, code):
+    """Create the account on *srv* with its own join, after the Plex step."""
+    import logging
+    from contextlib import nullcontext
+
+    from app.services.invites import find_joined_user, forced_invite, mark_server_used
+
+    # The Plex step can mark the invite as used. The OAuth callback put the
+    # code in the session, so this invitee is in the middle of the flow.
+    in_flow = (session.get("invite_code") or "").lower() == code.lower()
+    try:
+        with forced_invite(code) if in_flow else nullcontext():
+            ok, msg = client.join(
+                username=username,
+                password=password,
+                confirm=password,
+                email=email or "",
+                code=code,
+            )
+    except Exception as exc:
+        db.session.rollback()
+        ok, msg = False, str(exc)
+
+    if not ok:
+        logging.error("Failed to provision user on %s: %s", srv.name, msg)
+        account_check.record_join_failure(
+            code, srv, username=username, email=email, error=msg
+        )
+        return
+
+    db.session.commit()
+    user = find_joined_user(code, srv.id, username=username, email=email or "")
+    if user is not None and not invitation.used_by:
+        invitation.used_by = user
+    mark_server_used(invitation, srv.id, user)
+    db.session.commit()
+    account_check.after_join(code, srv, username=username, email=email)
 
 
 # Proxied images are posters and artwork, which seldom change. A long browser
