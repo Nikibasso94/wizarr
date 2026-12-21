@@ -56,6 +56,9 @@ class _Target:
     email: str
     token: str | None  # the media server's id of the account, if known
     linked_in_wizarr: bool
+    # The invite was used on another server, but nothing shows it ever
+    # reached this one (e.g. a step of the invite flow skipped the server).
+    never_created: bool = False
 
 
 # ─── recording join attempts ────────────────────────────────────────────────
@@ -321,6 +324,31 @@ def _manual_targets() -> dict[int, list[_Target]]:
                 linked_in_wizarr=False,
             )
         )
+
+    # 3. Invites used on some server, with another of their servers that has
+    #    neither an account nor a "used" mark: the account was never made.
+    for invitation in Invitation.query.all():
+        someone = invitation.used_by or (
+            User.query.filter(func.lower(User.code) == invitation.code.lower())
+            .order_by(User.id)
+            .first()
+        )
+        if someone is None:
+            continue
+        for server in invitation.servers:
+            if (server.id, invitation.code) in seen:
+                continue
+            seen.add((server.id, invitation.code))
+            targets.setdefault(server.id, []).append(
+                _Target(
+                    code=invitation.code,
+                    username=_clean(someone.username),
+                    email=_clean(someone.email),
+                    token=None,
+                    linked_in_wizarr=False,
+                    never_created=True,
+                )
+            )
     return targets
 
 
@@ -334,7 +362,12 @@ def run_manual_check() -> dict[str, int]:
         server_name = server.name
         results = _check_server(server, targets)
         for target, (status, detail) in zip(targets, results, strict=True):
-            if status == MISSING_ON_SERVER and not (target.username or target.email):
+            if status == MISSING_ON_SERVER and target.never_created:
+                detail = (
+                    "The invitation was used, but no account was ever created "
+                    "on this server, and no error was recorded."
+                )
+            elif status == MISSING_ON_SERVER and not (target.username or target.email):
                 detail = (
                     "The invitation is marked as used on this server, but "
                     "Wizarr has no account for it and no name to look for."
