@@ -36,6 +36,51 @@ _JWT_TOKEN_CACHE = {}
 NO_AGE_RESTRICTION = {"ageRating": -1, "includeUnknowns": True}
 
 
+class KavitaError(Exception):
+    """A Kavita request failed. The message tells why, for admin and invitee."""
+
+
+def _kavita_reason(exc: BaseException) -> str:
+    """Return Kavita's own reason for a failed request, as plain text.
+
+    ``_request`` raises ``requests.HTTPError`` before the caller sees the
+    response, so the body with Kavita's reason must be read from the error.
+    Kavita answers with a plain string, a list of identity errors
+    ({"code", "description"}) or a problem object ({"title", "errors"}).
+    """
+    response = getattr(exc, "response", None)
+    if response is None:
+        return str(exc)
+    status = getattr(response, "status_code", "?")
+    try:
+        body = response.json()
+    except Exception:
+        body = (getattr(response, "text", "") or "").strip()
+
+    reason = ""
+    if isinstance(body, str):
+        reason = body
+    elif isinstance(body, list):
+        reason = "; ".join(
+            str(item.get("description") or item.get("code") or item)
+            if isinstance(item, dict)
+            else str(item)
+            for item in body
+        )
+    elif isinstance(body, dict):
+        errors = body.get("errors")
+        if isinstance(errors, dict):
+            reason = "; ".join(
+                f"{key}: {', '.join(map(str, value)) if isinstance(value, list) else value}"
+                for key, value in errors.items()
+            )
+        reason = reason or str(
+            body.get("message") or body.get("title") or body.get("detail") or body
+        )
+    reason = reason.strip()[:300] or "no reason given"
+    return f"HTTP {status}: {reason}"
+
+
 @register_media_client("kavita")
 class KavitaClient(RestApiMixin):
     """Wrapper around the Kavita REST API for manga/comic management.
@@ -281,16 +326,14 @@ class KavitaClient(RestApiMixin):
                 "libraries": kavita_library_ids,
                 "ageRestriction": NO_AGE_RESTRICTION,
             }
-            invite_response = self.post("/api/Account/invite", json=invite_data)
-
             try:
+                invite_response = self.post("/api/Account/invite", json=invite_data)
                 invite_response.raise_for_status()
             except Exception as exc:
-                logging.error(
-                    f"Invite failed: {invite_response.status_code} - {invite_response.text}"
-                )
-                raise Exception(
-                    f"Invite failed: {invite_response.status_code} - {invite_response.text}"
+                reason = _kavita_reason(exc)
+                logging.error("Kavita invite of %s failed: %s", user_email, reason)
+                raise KavitaError(
+                    f"Kavita refused to invite {user_email} ({reason})."
                 ) from exc
 
             invite_info = invite_response.json()
@@ -321,14 +364,24 @@ class KavitaClient(RestApiMixin):
                 "username": username,
                 "email": user_email,
             }
-            confirm_response = self.post(
-                "/api/Account/confirm-email", json=confirm_data
-            )
-
-            if confirm_response.status_code != 200:
-                raise Exception(
-                    f"Email confirmation failed: {confirm_response.status_code} - {confirm_response.text}"
+            try:
+                confirm_response = self.post(
+                    "/api/Account/confirm-email", json=confirm_data
                 )
+                if confirm_response.status_code != 200:
+                    confirm_response.raise_for_status()
+                    raise KavitaError(f"HTTP {confirm_response.status_code}")
+            except Exception as exc:
+                reason = _kavita_reason(exc)
+                logging.error("Kavita confirm-email of %s failed: %s", username, reason)
+                # The invite step worked, so Kavita now has a pending user
+                # with this email, and a new attempt fails on it.
+                raise KavitaError(
+                    f"Kavita refused to confirm the account {username} ({reason}). "
+                    f"Kavita now keeps a pending invited user with the email "
+                    f"{user_email}: delete it in Kavita (Settings > Users) "
+                    f"before you try again."
+                ) from exc
 
             users_response = self.get("/api/Users")
 
@@ -359,9 +412,13 @@ class KavitaClient(RestApiMixin):
                 logging.warning(f"Could not parse users JSON: {json_exc}")
                 return user_email  # Use email as fallback
 
+        except KavitaError:
+            raise
         except Exception as exc:
             logging.error(f"Failed to create user in Kavita: {exc}")
-            raise Exception(f"Failed to create user in Kavita: {exc}") from exc
+            raise KavitaError(
+                f"Failed to create user in Kavita: {_kavita_reason(exc)}"
+            ) from exc
 
     def delete_user(self, user_identifier: str) -> None:
         """Delete a user from Kavita.
@@ -767,10 +824,14 @@ class KavitaClient(RestApiMixin):
                 f"User '{username}' has been successfully created in Kavita and can now log in.",
             )
 
-        except Exception:
+        except KavitaError as exc:
+            logging.error("Kavita join error: %s", exc)
+            db.session.rollback()
+            return False, str(exc)
+        except Exception as exc:
             logging.error("Kavita join error", exc_info=True)
             db.session.rollback()
-            return False, "An unexpected error occurred."
+            return False, f"Unexpected error while creating the Kavita account: {exc}"
 
     def now_playing(self) -> list[dict]:
         return []
