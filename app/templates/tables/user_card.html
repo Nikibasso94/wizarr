@@ -173,10 +173,24 @@
                    onclick="event.stopPropagation()">
                 <div class="flex items-center space-x-3">
                   <!-- User disabled indicator -->
-                  {% if user.is_disabled %}
+                  {% set card_accs = user.accounts if user.accounts is defined else [user] %}
+                  {% set disabled_accs = card_accs|selectattr("is_disabled")|list %}
+                  {% if user.is_disabled or disabled_accs %}
                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400 border border-red-200 dark:border-red-800">
                       {{ _("Disabled") }}
                     </span>
+                    {% for acct in disabled_accs %}
+                      <button type="button"
+                              hx-post="{{ url_for('admin.enable_user_account', user_id=acct.id) }}"
+                              hx-swap="none"
+                              hx-disabled-elt="this"
+                              title="{{ _('Enable this account again on its server') }}"
+                              class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-primary hover:bg-primary_hover disabled:opacity-60">
+                        {{ _("Enable") }}{% if card_accs|length > 1 and acct.server %} ({{ acct.server.name }}){% endif %}
+                      </button>
+                      <span id="enable-error-{{ acct.id }}"
+                            class="text-xs text-red-600 dark:text-red-400"></span>
+                    {% endfor %}
                   {% else %}
                     <!-- Downloads policy indicator -->
                     {% if user.allow_downloads %}

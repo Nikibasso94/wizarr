@@ -352,6 +352,40 @@ class MediaClient(ABC):
     def delete_user(self, *args, **kwargs):
         raise NotImplementedError
 
+    def _restorable_library_ids(self, user_id: str) -> list[str]:
+        """Library ids to give back to a re-enabled user of this server.
+
+        Servers without a real "disable" (Kavita, Komga) disable a user by
+        removing all library access. Enabling gives back the libraries of
+        the user's invitation, or all enabled libraries of the server when
+        the invitation named none, the same choice the join makes.
+        """
+        from app.models import Invitation, Library
+
+        server_id = getattr(self, "server_id", None)
+        user = (
+            User.query.filter_by(server_id=server_id, token=str(user_id)).first()
+            if server_id
+            else None
+        )
+        invitation = (
+            Invitation.query.filter_by(code=user.code).first()
+            if user and user.code
+            else None
+        )
+        if invitation and invitation.libraries:
+            ids = [
+                str(lib.external_id)
+                for lib in invitation.libraries
+                if lib.server_id == server_id
+            ]
+            if ids:
+                return ids
+        return [
+            str(lib.external_id)
+            for lib in Library.query.filter_by(enabled=True, server_id=server_id)
+        ]
+
     def reset_password(self, user_identifier: str, new_password: str) -> bool:  # noqa: ARG002
         """Reset a user's password on the media server.
 

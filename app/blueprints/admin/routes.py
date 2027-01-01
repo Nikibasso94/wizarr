@@ -705,6 +705,9 @@ def user_detail(db_id: int):
             for target in targets:
                 target.expires = new_expires
                 target.expiry_reminders_sent = None
+            renewed = targets
+        else:
+            renewed = []
 
         # Update notes only if present in form
         if "notes" in request.form:
@@ -719,6 +722,19 @@ def user_detail(db_id: int):
         # not during individual user editing.
 
         db.session.commit()
+
+        # A disabled (expired) account whose expiry is now in the future is
+        # enabled again on its server.
+        from app.services.renewal import reenable_renewed
+
+        failed = [r.message for r in reenable_renewed(renewed) if not r.ok]
+        if failed:
+            # The new expiry is saved. Keep the modal open with the problem.
+            response = Response(escape(" ".join(failed)))
+            response.headers["HX-Retarget"] = "#user-renew-error"
+            response.headers["HX-Reswap"] = "innerHTML"
+            response.headers["HX-Trigger"] = "refreshUserTable"
+            return response
 
         # Close the modal and refresh the user table to preserve filters/sorting
         response = Response("")
@@ -1053,6 +1069,24 @@ def unlink_account():
     db.session.commit()
 
     # Trigger user table refresh to preserve filters/sorting
+    response = Response("")
+    response.headers["HX-Trigger"] = "refreshUserTable"
+    return response
+
+
+@admin_bp.post("/users/<int:user_id>/enable")
+@login_required
+def enable_user_account(user_id: int):
+    """Enable a disabled account again (the "Enable" button on its card)."""
+    from app.services.renewal import enable_account
+
+    user = db.get_or_404(User, user_id)
+    result = enable_account(user)
+    if not result.ok:
+        response = Response(escape(result.message))
+        response.headers["HX-Retarget"] = f"#enable-error-{user.id}"
+        response.headers["HX-Reswap"] = "innerHTML"
+        return response
     response = Response("")
     response.headers["HX-Trigger"] = "refreshUserTable"
     return response
