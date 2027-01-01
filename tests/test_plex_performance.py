@@ -565,3 +565,35 @@ def test_posters_fall_back_to_original_when_transcoder_is_off():
         url
         == f"http://plex.local:32400/library/metadata/1/thumb/2?X-Plex-Token={ADMIN_TOKEN}"
     )
+
+
+def test_sync_keeps_disabled_users_without_a_share(plex_row):
+    disabled = _add_user(plex_row, "off@example.com", ["Movies"])
+    disabled.is_disabled = True
+    _add_user(plex_row, "gone@example.com")
+    db.session.commit()
+    plex_users = [_plex_user(1, "here@example.com")]
+    shares = [_share(1, "here@example.com", ["Movies"])]
+    client, _admin = _sync_client(
+        plex_row, plex_users, lambda *a, **k: _JsonResponse(shares)
+    )
+
+    client.list_users()
+
+    emails = {u.email for u in User.query.filter_by(server_id=plex_row.id)}
+    assert emails == {"off@example.com", "here@example.com"}
+
+
+def test_sync_marks_a_disabled_user_enabled_when_the_share_is_back(plex_row):
+    user = _add_user(plex_row, "back@example.com")
+    user.is_disabled = True
+    db.session.commit()
+    plex_users = [_plex_user(1, "back@example.com")]
+    shares = [_share(1, "back@example.com", ["Movies"])]
+    client, _admin = _sync_client(
+        plex_row, plex_users, lambda *a, **k: _JsonResponse(shares)
+    )
+
+    client.list_users()
+
+    assert User.query.filter_by(email="back@example.com").one().is_disabled is False
