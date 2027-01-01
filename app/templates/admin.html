@@ -4,13 +4,6 @@
 {% endblock title %}
 {% block main %}
   <div class="flex flex-col h-screen overflow-hidden">
-    {% if update_available %}
-      <div class="w-full bg-primary text-white text-center py-1">
-        <a href="https://docs.wizarr.dev/getting-started/installation">
-          <span class="font-medium">A new update is available!</span>
-        </a>
-      </div>
-    {% endif %}
     <!-- Desktop Navigation -->
     <nav hx-ext="preload"
          class="hidden md:block border-gray-200 px-2 sm:px-4 py-2.5 rounded-sm dark:bg-gray-900">
