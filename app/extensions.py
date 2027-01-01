@@ -1,7 +1,7 @@
 import os
 from datetime import UTC, datetime, timedelta
 
-from flask import current_app, request, session
+from flask import current_app, has_request_context, request, session
 from flask_apscheduler import APScheduler
 from flask_babel import Babel
 from flask_compress import Compress
@@ -287,6 +287,10 @@ def _select_locale():
         current_app.logger.warning(
             "FORCE_LANGUAGE=%s ignored - unsupported locale", forced
         )
+
+    # Scheduled jobs (expiry reminders) render emails with no request.
+    if not has_request_context():
+        return current_app.config.get("BABEL_DEFAULT_LOCALE", "en")
 
     if arg := request.args.get("lang"):
         normalised = _normalize_locale(arg)

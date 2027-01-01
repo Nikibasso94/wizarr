@@ -1242,7 +1242,7 @@ msgid "Sync users from media servers"
 msgstr ""
 
 msgid "Sync"
-msgstr ""
+msgstr "Sincronizza"
 
 msgid "Link"
 msgstr "Accedi"
@@ -2077,7 +2077,7 @@ msgid "Verify Cert"
 msgstr "Verificato"
 
 msgid "Encrypted before storage"
-msgstr ""
+msgstr "Cifrata prima del salvataggio"
 
 #, fuzzy
 msgid "User & Group Settings"
@@ -3141,6 +3141,466 @@ msgstr ""
 
 msgid "Open RomM"
 msgstr ""
+
+
+# Wizarr fork (Nikibasso94): Account Check, emails, guides, renewal
+msgid "Invitation created, but the email could not be sent: %(error)s"
+msgstr "Invito creato, ma non è stato possibile inviare l'email: %(error)s"
+
+msgid "Your setup guide"
+msgstr "La tua guida di configurazione"
+
+msgid ""
+"Hi {{username}},\n"
+"\n"
+"here is the link to the setup guide for your media server account:\n"
+"\n"
+"[Open the setup guide]({{guide_link}})\n"
+"\n"
+"The link works for 30 days."
+msgstr ""
+"Ciao {{username}},\n"
+"\n"
+"ecco il link alla guida di configurazione del tuo account:\n"
+"\n"
+"[Apri la guida]({{guide_link}})\n"
+"\n"
+"Il link è valido per 30 giorni."
+
+msgid "Select at least one recipient and fill in subject and body."
+msgstr "Seleziona almeno un destinatario e compila oggetto e messaggio."
+
+msgid "SMTP configuration saved successfully"
+msgstr "Configurazione SMTP salvata"
+
+msgid "Enter a recipient address for the test email."
+msgstr "Inserisci un indirizzo a cui mandare l'email di prova."
+
+msgid "Test email sent to %(email)s"
+msgstr "Email di prova inviata a %(email)s"
+
+msgid "Failed to send test email: %(error)s"
+msgstr "Invio dell'email di prova non riuscito: %(error)s"
+
+msgid "Test reminder sent to %(email)s"
+msgstr "Promemoria di prova inviato a %(email)s"
+
+msgid "Failed to send test reminder: %(error)s"
+msgstr "Invio del promemoria di prova non riuscito: %(error)s"
+
+msgid "Enter a comma-separated list of positive whole numbers, e.g. %(example)s."
+msgstr "Inserisci numeri interi positivi separati da virgola, ad es. %(example)s."
+
+msgid "Enable SMTP"
+msgstr "Attiva SMTP"
+
+msgid "SMTP Host"
+msgstr "Server SMTP"
+
+msgid "Port"
+msgstr "Porta"
+
+msgid "Encryption"
+msgstr "Crittografia"
+
+msgid "None"
+msgstr "Nessuna"
+
+msgid "STARTTLS"
+msgstr "STARTTLS"
+
+msgid "SSL/TLS"
+msgstr "SSL/TLS"
+
+msgid "From Email"
+msgstr "Email mittente"
+
+msgid "From Name"
+msgstr "Nome mittente"
+
+msgid "Send expiry reminders (days before expiry, comma-separated)"
+msgstr "Invia promemoria di scadenza (giorni prima della scadenza, separati da virgola)"
+
+msgid "Custom reminder subject"
+msgstr "Oggetto personalizzato del promemoria"
+
+msgid "Custom reminder message"
+msgstr "Messaggio personalizzato del promemoria"
+
+msgid "Send test to"
+msgstr "Invia la prova a"
+
+msgid "The account has no email address."
+msgstr "L'account non ha un indirizzo email."
+
+msgid "The invitation no longer exists."
+msgstr "L'invito non esiste più."
+
+msgid "The media server no longer exists."
+msgstr "Il media server non esiste più."
+
+msgid "Enter a username."
+msgstr "Inserisci un nome utente."
+
+msgid "The server refused: %(error)s"
+msgstr "Il server ha rifiutato: %(error)s"
+
+msgid "The server created the account, but Wizarr cannot find it. Run \"Check now\" and use \"Link to invite\"."
+msgstr "Il server ha creato l'account, ma Wizarr non lo trova. Premi \"Controlla ora\" e poi \"Collega all'invito\"."
+
+msgid "Account created, but the password link could not be made."
+msgstr "Account creato, ma non è stato possibile creare il link per la password."
+
+msgid ""
+"Hi {{username}},\n"
+"\n"
+"your account on {{server_name}} is ready. Your username is **{{username}}**.\n"
+"\n"
+"[Choose your password]({{password_link}}). The link works for %(hours)d hours.\n"
+"\n"
+"Then follow the [setup guide]({{guide_link}})."
+msgstr ""
+"Ciao {{username}},\n"
+"\n"
+"il tuo account su {{server_name}} è pronto. Il tuo nome utente è **{{username}}**.\n"
+"\n"
+"[Scegli la tua password]({{password_link}}). Il link è valido per %(hours)d ore.\n"
+"\n"
+"Poi segui la [guida di configurazione]({{guide_link}})."
+
+msgid "Username: %(username)s / temporary password: %(password)s"
+msgstr "Nome utente: %(username)s / password temporanea: %(password)s"
+
+msgid ""
+"Hi {{username}},\n"
+"\n"
+"your account on {{server_name}} is ready.\n"
+"\n"
+"- Username: **{{username}}**\n"
+"- Temporary password: **{{password}}**\n"
+"\n"
+"Please change the password after your first login, then follow the [setup guide]({{guide_link}})."
+msgstr ""
+"Ciao {{username}},\n"
+"\n"
+"il tuo account su {{server_name}} è pronto.\n"
+"\n"
+"- Nome utente: **{{username}}**\n"
+"- Password temporanea: **{{password}}**\n"
+"\n"
+"Cambia la password dopo il primo accesso, poi segui la [guida di configurazione]({{guide_link}})."
+
+msgid "Your account is ready"
+msgstr "Il tuo account è pronto"
+
+msgid "Account created, but the email could not be sent: %(error)s. Give the user this:"
+msgstr "Account creato, ma non è stato possibile inviare l'email: %(error)s. Consegna all'utente questo:"
+
+msgid "Account created and emailed to the user."
+msgstr "Account creato e inviato all'utente via email."
+
+msgid "Enter the email of the user's Plex account."
+msgstr "Inserisci l'email dell'account Plex dell'utente."
+
+msgid "Plex refused: %(error)s"
+msgstr "Plex ha rifiutato: %(error)s"
+
+msgid "Plex share invite sent again. When the user accepts it, run \"Check now\" and use \"Link to invite\" on the account."
+msgstr "Invito di condivisione Plex inviato di nuovo. Quando l'utente lo accetta, premi \"Controlla ora\" e poi \"Collega all'invito\" sul suo account."
+
+msgid "Plex sent the share invite to %(email)s. The user must accept it from the Plex email."
+msgstr "Plex ha inviato l'invito di condivisione a %(email)s. L'utente deve accettarlo dall'email di Plex."
+
+msgid "No username or email to look for."
+msgstr "Nessun nome utente o email da cercare."
+
+msgid "Wizarr has no such account. Run \"Check now\" first."
+msgstr "Wizarr non ha questo account. Premi prima \"Controlla ora\"."
+
+msgid "Linked to the invitation by the admin."
+msgstr "Collegato all'invito dall'amministratore."
+
+msgid "Account linked to the invitation."
+msgstr "Account collegato all'invito."
+
+msgid "You've been invited"
+msgstr "Sei stato invitato"
+
+msgid "Your access is expiring soon"
+msgstr "Il tuo accesso sta per scadere"
+
+msgid "%(user)s is enabled again on %(server)s."
+msgstr "%(user)s è di nuovo attivo su %(server)s."
+
+msgid "%(server)s did not enable %(user)s. Enable the account on the server itself; see the Wizarr log for the details."
+msgstr "%(server)s non ha riattivato %(user)s. Riattiva l'account direttamente sul server; i dettagli sono nel log di Wizarr."
+
+msgid "%(user)s is already enabled."
+msgstr "%(user)s è già attivo."
+
+msgid "The expiry of %(user)s is in the past, so the account would be disabled again at the next check. Move the expiry first."
+msgstr "La scadenza di %(user)s è nel passato, quindi l'account verrebbe disattivato di nuovo al controllo successivo. Sposta prima la scadenza."
+
+msgid "Subject"
+msgstr "Oggetto"
+
+msgid "Message"
+msgstr "Messaggio"
+
+msgid "Markdown supported, e.g. **bold** and [link text](https://...). Use"
+msgstr "Puoi usare il Markdown, ad es. **grassetto** e [testo del link](https://...). Usa"
+
+msgid "and"
+msgstr "e"
+
+msgid "to personalize each email."
+msgstr "per personalizzare ogni email."
+
+msgid "becomes each user's own link to the setup guides (valid for 30 days)."
+msgstr "diventa il link personale di ogni utente alle guide di configurazione (valido 30 giorni)."
+
+msgid "Email Users"
+msgstr "Invia email agli utenti"
+
+msgid "Sent to %(sent)d of %(total)d recipient(s)."
+msgstr "Inviata a %(sent)d destinatari su %(total)d."
+
+msgid "Sending to %(count)d user(s):"
+msgstr "Invio a %(count)d utenti:"
+
+msgid "Load a saved template"
+msgstr "Carica un modello salvato"
+
+msgid "— choose a template —"
+msgstr "— scegli un modello —"
+
+msgid "Save this message as a reusable template"
+msgstr "Salva questo messaggio come modello riutilizzabile"
+
+msgid "Template name"
+msgstr "Nome del modello"
+
+msgid "Send"
+msgstr "Invia"
+
+msgid "Set expiry for all %(count)d linked accounts"
+msgstr "Imposta la scadenza per tutti i %(count)d account collegati"
+
+msgid "Apply to all"
+msgstr "Applica a tutti"
+
+msgid "Overwrites the expiry shown in each tab below. Leave blank to clear all of them."
+msgstr "Sovrascrive la scadenza di ogni scheda qui sotto. Lascia vuoto per toglierle tutte."
+
+msgid "Email the selected users a link to the setup guides"
+msgstr "Invia agli utenti selezionati un link alle guide di configurazione"
+
+msgid "Send guides"
+msgstr "Invia guide"
+
+msgid "Hi %(name)s,"
+msgstr "Ciao %(name)s,"
+
+msgid "Your access expires in 1 day."
+msgstr "Il tuo accesso scade tra 1 giorno."
+
+msgid "Your access expires in %(days)d days."
+msgstr "Il tuo accesso scade tra %(days)d giorni."
+
+msgid "Please contact your administrator if you'd like to keep your access active."
+msgstr "Se vuoi mantenere attivo l'accesso, contatta l'amministratore."
+
+msgid "Someone has invited you to set up access. Click the button below to get started."
+msgstr "Sei stato invitato a configurare il tuo accesso. Clicca il pulsante qui sotto per iniziare."
+
+msgid "Someone has invited you to set up access. Open the link below to get started:"
+msgstr "Sei stato invitato a configurare il tuo accesso. Apri il link qui sotto per iniziare:"
+
+msgid "If the button doesn't work, copy and paste this link into your browser:"
+msgstr "Se il pulsante non funziona, copia e incolla questo link nel browser:"
+
+msgid "Email invite to"
+msgstr "Invia l'invito via email a"
+
+msgid "user@example.com"
+msgstr "utente@esempio.it"
+
+msgid "If provided, the invite link is emailed to this address once, right after creation."
+msgstr "Se indicato, il link di invito viene inviato a questo indirizzo una volta, subito dopo la creazione."
+
+msgid "Account Check"
+msgstr "Controllo account"
+
+msgid "Shows whether the accounts of accepted invitations were really created. Each accepted invitation is checked automatically one minute after the join, and failed joins are recorded with their error. \"Check now\" reads the users of every media server and checks every account that came from an invitation. Entries older than 90 days are removed automatically."
+msgstr "Mostra se gli account degli inviti accettati sono stati creati davvero. Ogni invito accettato viene controllato in automatico un minuto dopo l'iscrizione, e le creazioni fallite vengono salvate con il loro errore. \"Controlla ora\" legge gli utenti di ogni media server e controlla tutti gli account nati da un invito. Le voci più vecchie di 90 giorni vengono cancellate in automatico."
+
+msgid "All"
+msgstr "Tutti"
+
+msgid "Problems only"
+msgstr "Solo problemi"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Creation failed"
+msgstr "Creazione fallita"
+
+msgid "Missing on server"
+msgstr "Manca sul server"
+
+msgid "Not linked in Wizarr"
+msgstr "Non collegato in Wizarr"
+
+msgid "Check failed"
+msgstr "Controllo fallito"
+
+msgid "Pending"
+msgstr "In attesa"
+
+msgid "Source"
+msgstr "Origine"
+
+msgid "Invitation"
+msgstr "Invito"
+
+msgid "Manual check"
+msgstr "Controllo manuale"
+
+msgid "Admin fix"
+msgstr "Intervento admin"
+
+msgid "Check now"
+msgstr "Controlla ora"
+
+msgid "Loading..."
+msgstr "Caricamento..."
+
+msgid "Email (SMTP)"
+msgstr "Email (SMTP)"
+
+msgid "Sent Emails"
+msgstr "Email inviate"
+
+msgid "A record of every email the app has tried to send - invites, expiry reminders, custom messages, and SMTP tests. Entries older than 90 days are removed automatically."
+msgstr "L'elenco di tutte le email che Wizarr ha provato a inviare: inviti, promemoria di scadenza, messaggi personalizzati e prove SMTP. Le voci più vecchie di 90 giorni vengono cancellate in automatico."
+
+msgid "Sent"
+msgstr "Inviata"
+
+msgid "Failed"
+msgstr "Fallita"
+
+msgid "Invite"
+msgstr "Invito"
+
+msgid "Reminder"
+msgstr "Promemoria"
+
+msgid "Custom"
+msgstr "Personalizzata"
+
+msgid "Test"
+msgstr "Prova"
+
+msgid "Account"
+msgstr "Account"
+
+msgid "Email (SMTP) Settings"
+msgstr "Impostazioni email (SMTP)"
+
+msgid "Configure outgoing email for invite links and expiry reminders"
+msgstr "Configura l'invio di email per i link di invito e i promemoria di scadenza"
+
+msgid "Turn on outgoing email"
+msgstr "Attiva l'invio di email"
+
+msgid "SMTP server connection"
+msgstr "Connessione al server SMTP"
+
+msgid "Encrypted before storage. Leave blank to keep the existing password."
+msgstr "Cifrata prima del salvataggio. Lascia vuoto per mantenere la password attuale."
+
+msgid "From Address"
+msgstr "Indirizzo mittente"
+
+msgid "Send Test Email"
+msgstr "Invia email di prova"
+
+msgid "Send Test Reminder"
+msgstr "Invia promemoria di prova"
+
+msgid "Send Test Reminder sends the expiry reminder email, filled with sample data, using the settings on this page (even if not saved yet)."
+msgstr "\"Invia promemoria di prova\" manda l'email di promemoria con dati di esempio, usando le impostazioni di questa pagina (anche se non ancora salvate)."
+
+msgid "Expiry Reminders"
+msgstr "Promemoria di scadenza"
+
+msgid "Automatically email users before their access expires"
+msgstr "Avvisa gli utenti via email prima che il loro accesso scada"
+
+msgid "E.g. 7,3,1 sends a reminder at 7, 3, and 1 days before expiry. Leave empty to disable automatic reminders."
+msgstr "Ad es. 7,3,1 manda un promemoria 7, 3 e 1 giorno prima della scadenza. Lascia vuoto per disattivare i promemoria automatici."
+
+msgid "Markdown supported. Use"
+msgstr "Puoi usare il Markdown. Usa"
+
+msgid "to personalize it. Leave subject and message both blank to use the default text."
+msgstr "per personalizzarlo. Lascia vuoti sia oggetto che messaggio per usare il testo predefinito."
+
+msgid "Check finished:"
+msgstr "Controllo completato:"
+
+msgid "Check finished: there are no accounts from invitations to check."
+msgstr "Controllo completato: non ci sono account nati da inviti da controllare."
+
+msgid "Checked"
+msgstr "Controllato"
+
+msgid "Resend Plex invite"
+msgstr "Rimanda invito Plex"
+
+msgid "Create account"
+msgstr "Crea account"
+
+msgid "Plex sends the share invite of this invitation to the email of the user's Plex account."
+msgstr "Plex manda l'invito di condivisione di questo invito all'email dell'account Plex dell'utente."
+
+msgid "Creates the account with the invitation's settings and a random password, then emails the user a link to choose a password."
+msgstr "Crea l'account con le impostazioni dell'invito e una password casuale, poi manda all'utente un'email con il link per scegliere la password."
+
+msgid "Creates the account with the invitation's settings and a temporary password, then emails the user the username and password."
+msgstr "Crea l'account con le impostazioni dell'invito e una password temporanea, poi manda all'utente un'email con nome utente e password."
+
+msgid "Send invite"
+msgstr "Invia invito"
+
+msgid "Create and email"
+msgstr "Crea e invia email"
+
+msgid "Link this account to its invitation? It gets the expiry of the invitation."
+msgstr "Collegare questo account al suo invito? Riceverà la scadenza dell'invito."
+
+msgid "Link to invite"
+msgstr "Collega all'invito"
+
+msgid "No account checks yet."
+msgstr "Nessun controllo ancora."
+
+msgid "To"
+msgstr "A"
+
+msgid "No emails sent yet."
+msgstr "Nessuna email inviata finora."
+
+msgid "Enable this account again on its server"
+msgstr "Riattiva questo account sul suo server"
+
+msgid "Enable"
+msgstr "Riabilita"
+
+msgid "This guide link is invalid or has expired. Ask the server administrator for a new one."
+msgstr "Questo link alla guida non è valido o è scaduto. Chiedine uno nuovo all'amministratore."
 
 #~ msgid "Show Information"
 #~ msgstr "Mostra informazioni"
