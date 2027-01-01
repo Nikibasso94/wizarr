@@ -604,36 +604,35 @@ class KavitaClient(RestApiMixin):
             logging.error(f"Failed to update Kavita user {username}: {e}")
             return None
 
-    def enable_user(self, user_id: str) -> bool:  # noqa: ARG002
-        """Enable a user account on Kavita.
+    def enable_user(self, user_id: str) -> bool:
+        """Enable a user by giving back library access.
 
-        Args:
-            user_id: The user's Kavita ID (unused - Kavita doesn't support enable/disable)
-
-        Returns:
-            bool: Always False - Kavita doesn't support this operation
+        Kavita has no enable/disable: ``disable_user`` removes all library
+        access, so this gives back the libraries of the user's invitation.
         """
-        structlog.get_logger().warning(
-            "Kavita does not support enabling users. They need to be given library access."
-        )
-        return False
+        library_ids = []
+        for lib_id in self._restorable_library_ids(user_id):
+            try:
+                library_ids.append(int(lib_id))
+            except (TypeError, ValueError):
+                logging.warning("Invalid Kavita library id: %s", lib_id)
+        if not library_ids:
+            structlog.get_logger().warning(
+                f"No libraries to give back to Kavita user {user_id}"
+            )
+            return False
+        return self._set_user_libraries(user_id, library_ids)
 
     def disable_user(self, user_id: str) -> bool:
         """Disable a user account on Kavita by removing all library access.
 
         Kavita doesn't have a direct "disable" feature, so we remove all library
-        access to effectively disable the user.
-
-        API Endpoints used:
-        - GET /api/Users: Get all users to find the target user
-        - POST /api/Account/update: Update user with empty libraries array
-
-        Args:
-            user_id: The user's Kavita ID
-
-        Returns:
-            bool: True if the user was successfully disabled, False otherwise
+        access to effectively disable the user. ``enable_user`` gives it back.
         """
+        return self._set_user_libraries(user_id, [])
+
+    def _set_user_libraries(self, user_id: str, library_ids: list[int]) -> bool:
+        """Set the libraries a Kavita user can open (POST /api/Account/update)."""
         try:
             response = self.get("/api/Users")
             response.raise_for_status()
@@ -660,7 +659,7 @@ class KavitaClient(RestApiMixin):
                 "username": target_user.get("username"),
                 "email": target_user.get("email"),
                 "roles": target_user.get("roles", []),
-                "libraries": [],
+                "libraries": library_ids,
                 "ageRestriction": target_user.get("ageRestriction", NO_AGE_RESTRICTION),
                 "identityProvider": target_user.get("identityProvider", 0),
             }
@@ -669,12 +668,14 @@ class KavitaClient(RestApiMixin):
             response.raise_for_status()
 
             structlog.get_logger().info(
-                f"Disabled Kavita user {user_id} by removing library access"
+                f"Set the libraries of Kavita user {user_id} to {library_ids}"
             )
             return True
 
         except Exception as e:
-            structlog.get_logger().error(f"Failed to disable Kavita user: {e}")
+            structlog.get_logger().error(
+                f"Failed to update the libraries of Kavita user {user_id}: {e}"
+            )
             return False
 
     def list_users(self) -> list[User]:

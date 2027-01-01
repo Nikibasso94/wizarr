@@ -107,43 +107,37 @@ class KomgaClient(RestApiMixin):
         response = self.patch(f"/api/v2/users/{user_id}", json=updates)
         return response.json()
 
-    def enable_user(self, user_id: str) -> bool:  # noqa: ARG002
-        """Enable a user account on Komga.
+    def enable_user(self, user_id: str) -> bool:
+        """Enable a user by giving back library access.
 
-        Args:
-            user_id: The user's Komga ID (unused - Komga doesn't support enable/disable)
-
-        Returns:
-            bool: True if the user was successfully enabled, False otherwise
+        Komga has no enable/disable: ``disable_user`` removes all library
+        access, so this gives back the libraries of the user's invitation.
         """
-        try:
-            # Komga doesn't have a direct enable feature
-            # Return False to indicate this operation is not supported
+        library_ids = self._restorable_library_ids(user_id)
+        if not library_ids:
             structlog.get_logger().warning(
-                "Komga does not support enabling users. They need to be given library access."
+                f"No libraries to give back to Komga user {user_id}"
             )
             return False
-        except Exception as e:
-            structlog.get_logger().error(f"Failed to enable Komga user: {e}")
-            return False
+        return self._patch_libraries(user_id, library_ids)
 
     def disable_user(self, user_id: str) -> bool:
-        """Disable a user account on Komga.
+        """Disable a user account on Komga by removing all library access.
 
-        Args:
-            user_id: The user's Komga ID
-
-        Returns:
-            bool: True if the user was successfully disabled, False otherwise
+        Uses the same v2 field as the join. The old "sharedLibrariesIds"
+        field is not part of the v2 user update.
         """
+        return self._patch_libraries(user_id, [])
+
+    def _patch_libraries(self, user_id: str, library_ids: list[str]) -> bool:
         try:
-            # Komga doesn't have a direct disable feature
-            # We can remove all library access to effectively disable the user
-            user_data = {"sharedLibrariesIds": []}
-            response = self.patch(f"/api/v2/users/{user_id}", json=user_data)
+            updates = {"sharedLibraries": {"all": False, "libraryIds": library_ids}}
+            response = self.patch(f"/api/v2/users/{user_id}", json=updates)
             return response.status_code in {204, 200}
         except Exception as e:
-            structlog.get_logger().error(f"Failed to disable Komga user: {e}")
+            structlog.get_logger().error(
+                f"Failed to update the libraries of Komga user {user_id}: {e}"
+            )
             return False
 
     def delete_user(self, user_id: str) -> None:

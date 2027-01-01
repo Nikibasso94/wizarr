@@ -83,6 +83,9 @@ user_extend_response = api.model(
     {
         "message": fields.String(description="Success message"),
         "new_expiry": fields.DateTime(description="New expiration date"),
+        "reenabled": fields.Boolean(
+            description="True if a disabled (expired) account was enabled again"
+        ),
     },
 )
 
@@ -104,6 +107,9 @@ user_update_expiry_response = api.model(
         "new_expiry": fields.DateTime(
             description="New expiration date (null for unlimited)",
             allow_null=True,
+        ),
+        "reenabled": fields.Boolean(
+            description="True if a disabled (expired) account was enabled again"
         ),
     },
 )

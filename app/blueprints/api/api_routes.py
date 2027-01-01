@@ -562,9 +562,14 @@ class UserExtendResource(Resource):
             user.expiry_reminders_sent = None
             db.session.commit()
 
+            from app.services.renewal import reenable_renewed
+
+            reenabled = reenable_renewed([user])
+
             return {
                 "message": f"User {user.username} expiry extended by {days} days",
                 "new_expiry": new_expiry.isoformat(),
+                "reenabled": bool(reenabled) and all(r.ok for r in reenabled),
             }
 
         except Exception as e:
@@ -617,6 +622,10 @@ class UserUpdateExpiryResource(Resource):
             user.expiry_reminders_sent = None
             db.session.commit()
 
+            from app.services.renewal import reenable_renewed
+
+            reenabled = reenable_renewed([user])
+
             # Prepare response message
             if new_expiry is None:
                 message = f"User {user.username} expiry updated to unlimited"
@@ -630,6 +639,7 @@ class UserUpdateExpiryResource(Resource):
             return {
                 "message": message,
                 "new_expiry": response_expiry,
+                "reenabled": bool(reenabled) and all(r.ok for r in reenabled),
             }
 
         except Exception as e:
