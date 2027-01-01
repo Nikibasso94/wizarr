@@ -308,7 +308,7 @@ def get_server_disable_capabilities() -> dict[str, bool]:
     return {
         "jellyfin": True,
         "emby": True,  # Inherits from Jellyfin
-        "plex": False,  # Only supports deletion via removeFriend()
+        "plex": True,  # Stops sharing the libraries
         "audiobookshelf": True,
         "kavita": True,  # Removes library access
         "komga": True,  # Removes library access

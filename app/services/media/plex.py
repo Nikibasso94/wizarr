@@ -1204,48 +1204,78 @@ class PlexClient(MediaClient):
             )
             return False
 
-    def enable_user(self, user_id: str) -> bool:  # noqa: ARG002
-        """Enable a user account on Plex.
+    def enable_user(self, user_id: str) -> bool:
+        """Share the libraries again with a user that ``disable_user`` disabled.
 
-        Args:
-            user_id: The user's Plex ID (unused - Plex doesn't support enable/disable)
-
-        Returns:
-            bool: True if the user was successfully enabled, False otherwise
+        ``user_id`` is the user's email. The share uses the settings of the
+        user's invitation. Plex can show the share as an invite to accept, so
+        Wizarr then accepts it with the user's stored Plex token, if it has one.
         """
-        try:
-            # Plex doesn't have a direct disable/enable feature
-            # Return False to indicate this operation is not supported
-            structlog.get_logger().warning(
-                "Plex does not support disabling/enabling users"
+        email = user_id
+        user = User.query.filter_by(server_id=self.server_id, email=email).first()
+        if user is None:
+            logging.error("Plex: no Wizarr user %s on server %s", email, self.server_id)
+            return False
+        invitation = (
+            Invitation.query.filter_by(code=user.code).first()
+            if user.code and user.code != "None"
+            else None
+        )
+        server = db.session.get(MediaServer, self.server_id)
+        if invitation is None or server is None:
+            logging.error(
+                "Plex: cannot enable %s, the invitation of the user is gone", email
             )
             return False
-        except Exception as e:
-            structlog.get_logger().error(f"Failed to enable Plex user: {e}")
+        try:
+            _invite_user(email, invitation.code, user.id, server, share_only=True)
+        except Exception as exc:
+            logging.error("Plex: could not share the libraries with %s: %s", email, exc)
             return False
+        _accept_invite_for_user(user.token, self.admin)
+        return True
 
     def disable_user(self, user_id: str) -> bool:
-        """Disable a user account on Plex.
+        """Stop sharing this server's libraries with a user.
 
-        Note: Plex doesn't have a direct disable feature for managed users.
-        This implementation removes all library access which effectively disables the account.
-
-        Args:
-            user_id: The user's Plex ID
-
-        Returns:
-            bool: True if the user was successfully disabled, False otherwise
+        ``user_id`` is the user's email. The user stays in the admin's Plex
+        user list (and in the Home), so ``enable_user`` can share again.
+        ``delete_user`` removes the user completely.
         """
+        email = user_id
         try:
-            # For Plex, we remove all library access to effectively disable the user
-            user = self.admin.user(user_id)
-            if user:
-                user.removeFriend()
-                return True
+            plex_user = self._find_plex_user(email)
+        except Exception as exc:
+            logging.error(
+                "Plex: could not read the users to disable %s: %s", email, exc
+            )
             return False
-        except Exception as e:
-            structlog.get_logger().error(f"Failed to disable Plex user: {e}")
+        if plex_user is None:
+            logging.info("Plex user %s has no access left to disable", email)
+            return True
+
+        machine_id = self.server.machineIdentifier
+        shares = [
+            share
+            for share in getattr(plex_user, "servers", None) or []
+            if getattr(share, "machineIdentifier", None) == machine_id
+        ]
+        try:
+            for share in shares:
+                url = self.admin.FRIENDSERVERS.format(
+                    machineId=machine_id, serverId=share.id
+                )
+                try:
+                    self.admin.query(url, self.admin._session.delete)
+                except NotFound:
+                    logging.info("Plex share of %s is already removed", email)
+        except Exception as exc:
+            logging.error("Plex: could not stop sharing with %s: %s", email, exc)
             return False
+        finally:
+            _forget_plex_users(getattr(self, "token", None))
+        logging.info("Stopped sharing the Plex libraries with %s", email)
+        return True
 
     def delete_user(self, email: str) -> None:
         """Remove a user from the Plex server.
@@ -1264,18 +1294,23 @@ class PlexClient(MediaClient):
 
         try:
             if getattr(plex_user, "home", False):
+                # Home membership and library sharing are separate on plex.tv.
+                # Removing a user from the Home keeps the libraries shared with
+                # their account, so the sharing is removed below as well.
                 try:
                     admin.removeHomeUser(plex_user)
-                    return
                 except NotFound:
-                    raise
+                    logging.info("Plex user %s is no longer in the Home", email)
                 except Exception as exc:
                     logging.debug(
                         "Plex: could not remove %s as a home user (%s)", email, exc
                     )
-            admin.removeFriend(plex_user)
-        except NotFound:
-            logging.info("Plex user %s is already removed", email)
+            try:
+                admin.removeFriend(plex_user)
+            except NotFound:
+                # No sharing left: a managed Home user is deleted with the
+                # Home removal, and a removed user has nothing shared.
+                logging.info("Plex user %s has no library sharing left", email)
         finally:
             _remove_from_cached_plex_users(getattr(self, "token", None), plex_user)
 
@@ -1308,10 +1343,15 @@ class PlexClient(MediaClient):
         # Remove users no longer in Plex, add new users
         users_to_sync = []
         for db_user in known_users:
-            if db_user.email not in plex_users_by_email:
-                db.session.delete(db_user)
-            else:
+            if db_user.email in plex_users_by_email:
+                # A share that is back (for example shared again in Plex)
+                # means the account is enabled.
+                db_user.is_disabled = False
                 users_to_sync.append(db_user)
+            elif not db_user.is_disabled:
+                # A disabled user has no share on purpose. Keep the row, so it
+                # keeps its invitation and expiry and can be enabled again.
+                db.session.delete(db_user)
 
         known_emails = {db_user.email for db_user in known_users}
         for email, plex_user in plex_users_by_email.items():
@@ -1802,7 +1842,19 @@ def handle_oauth_token(app, token: str, code: str) -> None:
         )
 
 
-def _invite_user(email: str, code: str, _user_id: int, server: MediaServer) -> None:
+def _invite_user(
+    email: str,
+    code: str,
+    _user_id: int,
+    server: MediaServer,
+    *,
+    share_only: bool = False,
+) -> None:
+    """Share the invitation's libraries with ``email``.
+
+    ``share_only`` shares the libraries without a Home invite, for a user
+    that is already in the admin's user list (see ``PlexClient.enable_user``).
+    """
     inv = Invitation.query.filter_by(code=code).first()
     if not inv:
         raise ValueError(f"No invitation found with code {code}")
@@ -1826,7 +1878,9 @@ def _invite_user(email: str, code: str, _user_id: int, server: MediaServer) -> N
     allow_tv = bool(inv.allow_live_tv)
     allow_camera_upload = bool(inv.allow_mobile_uploads)
     restrictions = PlexRestrictions.from_invitation(inv)
-    send_invite = client.invite_home if inv.plex_home else client.invite_friend
+    send_invite = (
+        client.invite_home if inv.plex_home and not share_only else client.invite_friend
+    )
 
     try:
         send_invite(
@@ -1861,6 +1915,23 @@ def _invite_user(email: str, code: str, _user_id: int, server: MediaServer) -> N
     logging.info("Invited %s to Plex", email)
 
     db.session.commit()
+
+
+def _accept_invite_for_user(token: str | None, admin: MyPlexAccount) -> None:
+    """Accept a pending share from ``admin`` with the user's Plex token.
+
+    Does nothing without a token. Errors are logged only: the user can still
+    accept the invite in Plex.
+    """
+    if not token or token == "None":  # noqa: S105
+        return
+    try:
+        MyPlexAccount(token=token).acceptInvite(admin.username)
+    except ValueError as exc:
+        # "No pending invite": Plex added the share without an invite.
+        logging.info("Plex: no invite to accept for the user (%s)", exc)
+    except Exception as exc:
+        logging.warning("Plex: could not accept the invite for the user: %s", exc)
 
 
 def _post_join_setup(app, server_url: str, api_token: str, token: str):  # noqa: ARG001
