@@ -436,9 +436,11 @@ def test_batch_delete_downloads_the_user_list_once():
 
     assert admin.users.call_count == 1
     # plexapi skips its own user lookup when it gets a user object.
+    # A Home user also loses the library sharing, not only the Home.
     assert [c.args[0] for c in admin.removeFriend.call_args_list] == [
         friend_a,
         friend_b,
+        home,
     ]
     admin.removeHomeUser.assert_called_once_with(home)
     assert plex_module._get_cached_plex_users(ADMIN_TOKEN) == []

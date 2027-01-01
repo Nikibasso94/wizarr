@@ -1264,18 +1264,23 @@ class PlexClient(MediaClient):
 
         try:
             if getattr(plex_user, "home", False):
+                # Home membership and library sharing are separate on plex.tv.
+                # Removing a user from the Home keeps the libraries shared with
+                # their account, so the sharing is removed below as well.
                 try:
                     admin.removeHomeUser(plex_user)
-                    return
                 except NotFound:
-                    raise
+                    logging.info("Plex user %s is no longer in the Home", email)
                 except Exception as exc:
                     logging.debug(
                         "Plex: could not remove %s as a home user (%s)", email, exc
                     )
-            admin.removeFriend(plex_user)
-        except NotFound:
-            logging.info("Plex user %s is already removed", email)
+            try:
+                admin.removeFriend(plex_user)
+            except NotFound:
+                # No sharing left: a managed Home user is deleted with the
+                # Home removal, and a removed user has nothing shared.
+                logging.info("Plex user %s has no library sharing left", email)
         finally:
             _remove_from_cached_plex_users(getattr(self, "token", None), plex_user)
 

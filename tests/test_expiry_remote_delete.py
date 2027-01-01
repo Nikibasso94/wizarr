@@ -89,3 +89,36 @@ def test_plex_delete_of_user_removed_meanwhile_counts_as_removed():
     client, admin = _plex_client(NotFound("no user"), NotFound("no user"), [friend])
     client.delete_user("sam@example.com")
     admin.removeFriend.assert_called_once_with(friend)
+
+
+def _plex_home_member():
+    return Mock(title="ann", username="ann", email="ann@example.com", id=9, home=True)
+
+
+def test_plex_delete_of_home_user_also_removes_library_sharing():
+    """Removing a Home user kept the libraries shared with their account."""
+    member = _plex_home_member()
+    client, admin = _plex_client(None, None, [member])
+
+    client.delete_user("ann@example.com")
+
+    admin.removeHomeUser.assert_called_once_with(member)
+    admin.removeFriend.assert_called_once_with(member)
+
+
+def test_plex_delete_of_managed_home_user_without_sharing_is_fine():
+    # A managed user is deleted with the Home removal: no sharing is left.
+    member = _plex_home_member()
+    client, admin = _plex_client(None, NotFound("no sharing"), [member])
+
+    client.delete_user("ann@example.com")
+
+    admin.removeFriend.assert_called_once_with(member)
+
+
+def test_plex_delete_of_home_user_raises_when_sharing_removal_fails():
+    member = _plex_home_member()
+    client, _admin = _plex_client(None, requests.ConnectionError("down"), [member])
+
+    with pytest.raises(requests.ConnectionError):
+        client.delete_user("ann@example.com")
