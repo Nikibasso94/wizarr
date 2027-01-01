@@ -37,7 +37,7 @@
          viewBox="0 0 14 14">
       <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
     </svg>
-    <span class="sr-only">Close modal</span>
+    <span class="sr-only">{{ _("Close modal") }}</span>
   </button>
 </div>
 {% if not link %}
@@ -162,7 +162,7 @@
                              inputmode="numeric"
                              min="0"
                              max="100"
-                             placeholder="0 = unlimited"
+                             placeholder="{{ _('0=unlimited') }}"
                              class="{{ field_class }}">
                       <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
                         {{ _("Number of devices that can stream simultaneously. Set to 0 for unlimited.") }}

@@ -1,3 +1,4 @@
+from flask_babel import lazy_gettext as _l
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, SelectField, StringField
 from wtforms.validators import URL, DataRequired, Optional, ValidationError
@@ -9,16 +10,16 @@ from app.services.companions import list_companion_types
 class ConnectionForm(FlaskForm):
     """Form for creating/editing connections."""
 
-    connection_type = SelectField("Connection Type", validators=[DataRequired()])
-    name = StringField("Connection Name", validators=[DataRequired()])
-    url = StringField("Service URL", validators=[Optional(), URL()])
-    api_key = StringField("API Key", validators=[Optional()])
+    connection_type = SelectField(_l("Connection Type"), validators=[DataRequired()])
+    name = StringField(_l("Connection Name"), validators=[DataRequired()])
+    url = StringField(_l("Service URL"), validators=[Optional(), URL()])
+    api_key = StringField(_l("API Key"), validators=[Optional()])
     media_server_id = SelectField(
-        "Media Server", coerce=int, validators=[DataRequired()]
+        _l("Media Server"), coerce=int, validators=[DataRequired()]
     )
     provision_plex_users = BooleanField(
-        "Create accounts for invited Plex users",
-        description=(
+        _l("Create accounts for invited Plex users"),
+        description=_l(
             "Sign invited users in to this service during the Plex invite, so "
             "they do not have to visit it and log in themselves. Requires a "
             "Service URL."
@@ -26,8 +27,8 @@ class ConnectionForm(FlaskForm):
         default=False,
     )
     enable_watchlist_sync = BooleanField(
-        "Turn on watchlist syncing for those accounts",
-        description=(
+        _l("Turn on watchlist syncing for those accounts"),
+        description=_l(
             "Switch on the new account's own Plex watchlist syncing, which "
             "starts off unset, so titles they watchlist become requests "
             "without them finding the setting first. Only applies while "

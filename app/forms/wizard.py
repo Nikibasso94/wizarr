@@ -1,3 +1,4 @@
+from flask_babel import lazy_gettext as _l
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed, FileField, FileRequired
 from wtforms import BooleanField, HiddenField, SelectField, StringField, TextAreaField
@@ -6,7 +7,7 @@ from wtforms.validators import DataRequired, Optional
 
 class WizardStepForm(FlaskForm):
     server_type = SelectField(
-        "Server Type",
+        _l("Server Type"),
         choices=[
             ("plex", "Plex"),
             ("jellyfin", "Jellyfin"),
@@ -20,10 +21,10 @@ class WizardStepForm(FlaskForm):
     )
 
     category = SelectField(
-        "Category",
+        _l("Category"),
         choices=[
-            ("pre_invite", "Before Invite Acceptance"),
-            ("post_invite", "After Invite Acceptance"),
+            ("pre_invite", _l("Before Invite Acceptance")),
+            ("post_invite", _l("After Invite Acceptance")),
         ],
         default="post_invite",
         validators=[DataRequired()],
@@ -31,15 +32,17 @@ class WizardStepForm(FlaskForm):
 
     position = HiddenField("Position", default="0")
 
-    title = StringField("Title", validators=[Optional()])
+    title = StringField(_l("Title"), validators=[Optional()])
 
-    markdown = TextAreaField("Markdown", validators=[DataRequired()])
+    markdown = TextAreaField(_l("Markdown"), validators=[DataRequired()])
 
     # Require explicit user interaction before enabling Next
     require_interaction = BooleanField(
-        "Require User Interaction",
+        _l("Require User Interaction"),
         default=False,
-        description="Block the user continuing, until they click a button or link in this step.",
+        description=_l(
+            "Block the user continuing, until they click a button or link in this step."
+        ),
     )
 
 
@@ -47,7 +50,7 @@ class WizardPresetForm(FlaskForm):
     """Form for creating wizard steps from presets."""
 
     server_type = SelectField(
-        "Server Type",
+        _l("Server Type"),
         choices=[
             ("plex", "Plex"),
             ("jellyfin", "Jellyfin"),
@@ -61,31 +64,31 @@ class WizardPresetForm(FlaskForm):
     )
 
     category = SelectField(
-        "Category",
+        _l("Category"),
         choices=[
-            ("pre_invite", "Before Invite Acceptance"),
-            ("post_invite", "After Invite Acceptance"),
+            ("pre_invite", _l("Before Invite Acceptance")),
+            ("post_invite", _l("After Invite Acceptance")),
         ],
         default="post_invite",
         validators=[DataRequired()],
     )
 
     preset_id = SelectField(
-        "Preset",
+        _l("Preset"),
         choices=[],  # Will be populated dynamically
         validators=[DataRequired()],
     )
 
     # Variables for preset templates
-    discord_id = StringField("Discord Server ID", validators=[Optional()])
-    overseerr_url = StringField("Seerr/Ombi URL", validators=[Optional()])
+    discord_id = StringField(_l("Discord Server ID"), validators=[Optional()])
+    overseerr_url = StringField(_l("Seerr/Ombi URL"), validators=[Optional()])
 
 
 class WizardBundleForm(FlaskForm):
     """Simple form to create / edit a WizardBundle."""
 
-    name = StringField("Name", validators=[DataRequired()])
-    description = StringField("Description", validators=[Optional()])
+    name = StringField(_l("Name"), validators=[DataRequired()])
+    description = StringField(_l("Description"), validators=[Optional()])
     # optional: Steps selection handled in separate UI; keep form minimal
 
 
@@ -93,23 +96,25 @@ class SimpleWizardStepForm(FlaskForm):
     """Minimal form for bundle-only steps (no server_type, no requires)."""
 
     category = SelectField(
-        "Category",
+        _l("Category"),
         choices=[
-            ("pre_invite", "Before Invite Acceptance"),
-            ("post_invite", "After Invite Acceptance"),
+            ("pre_invite", _l("Before Invite Acceptance")),
+            ("post_invite", _l("After Invite Acceptance")),
         ],
         default="post_invite",
         validators=[DataRequired()],
     )
 
-    title = StringField("Title", validators=[Optional()])
-    markdown = TextAreaField("Markdown", validators=[DataRequired()])
+    title = StringField(_l("Title"), validators=[Optional()])
+    markdown = TextAreaField(_l("Markdown"), validators=[DataRequired()])
 
     # Allow interaction requirement for custom/bundle steps as well
     require_interaction = BooleanField(
-        "Require User Interaction",
+        _l("Require User Interaction"),
         default=False,
-        description="Block the user continuing, until they click a button or link in this step.",
+        description=_l(
+            "Block the user continuing, until they click a button or link in this step."
+        ),
     )
 
 
@@ -117,7 +122,7 @@ class WizardImportForm(FlaskForm):
     """Form for importing wizard steps or bundles from JSON files."""
 
     file = FileField(
-        "JSON File",
+        _l("JSON File"),
         validators=[
             FileRequired("Please select a JSON file to import."),
             FileAllowed(["json"], "Only JSON files are allowed."),
@@ -125,7 +130,9 @@ class WizardImportForm(FlaskForm):
     )
 
     replace_existing = BooleanField(
-        "Replace Existing",
+        _l("Replace Existing"),
         default=False,
-        description="Check to replace existing data, leave unchecked to merge with existing.",
+        description=_l(
+            "Check to replace existing data, leave unchecked to merge with existing."
+        ),
     )

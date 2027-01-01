@@ -42,9 +42,9 @@
     </div>
   {% endif %}
   {% if checks %}
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
-        <thead class="text-xs text-gray-500 uppercase dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
+    <div class="md:overflow-x-auto">
+      <table class="block md:table w-full text-sm text-left text-gray-700 dark:text-gray-300">
+        <thead class="hidden md:table-header-group text-xs text-gray-500 uppercase dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
           <tr>
             <th scope="col" class="py-3 pr-4">{{ _("Account") }}</th>
             <th scope="col" class="py-3 pr-4">{{ _("Server") }}</th>
@@ -54,16 +54,16 @@
             <th scope="col" class="py-3 pr-4">{{ _("Checked") }}</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+        <tbody class="block md:table-row-group divide-y divide-gray-100 dark:divide-gray-800">
           {% for check in checks %}
-            <tr>
-              <td class="py-3 pr-4">
+            <tr class="block md:table-row py-3 md:py-0">
+              <td class="block md:table-cell pb-1 md:py-3 pr-4 font-medium md:font-normal break-words">
                 {{ check.username or "—" }}
                 {% if check.email %}<p class="text-xs text-gray-500 dark:text-gray-400">{{ check.email }}</p>{% endif %}
               </td>
-              <td class="py-3 pr-4">{{ check.server_name or "—" }}</td>
-              <td class="py-3 pr-4 font-mono text-xs">{{ check.invite_code or "—" }}</td>
-              <td class="py-3 pr-4">
+              <td class="block md:table-cell py-0.5 md:py-3 pr-4"><span class="md:hidden text-xs text-gray-500 dark:text-gray-400">{{ _("Server") }}: </span>{{ check.server_name or "—" }}</td>
+              <td class="block md:table-cell py-0.5 md:py-3 pr-4"><span class="md:hidden text-xs text-gray-500 dark:text-gray-400">{{ _("Invite") }}: </span><span class="font-mono text-xs">{{ check.invite_code or "—" }}</span></td>
+              <td class="block md:table-cell py-1 md:py-3 pr-4">
                 {{ status_badge(check.status) }}
                 {% if check.detail %}
                   <p class="mt-1 text-xs text-gray-600 dark:text-gray-400 max-w-md break-words">{{ check.detail }}</p>
@@ -125,7 +125,8 @@
                   </div>
                 {% endif %}
               </td>
-              <td class="py-3 pr-4">
+              <td class="block md:table-cell py-0.5 md:py-3 pr-4">
+                <span class="md:hidden text-xs text-gray-500 dark:text-gray-400">{{ _("Source") }}:</span>
                 {% if check.source == "join" %}
                   {{ _("Invitation") }}
                 {% elif check.source == "forced" %}
@@ -134,7 +135,7 @@
                   {{ _("Manual check") }}
                 {% endif %}
               </td>
-              <td class="py-3 pr-4 whitespace-nowrap">{{ check.checked_at|human_date }}</td>
+              <td class="block md:table-cell py-0.5 md:py-3 pr-4 md:whitespace-nowrap"><span class="md:hidden text-xs text-gray-500 dark:text-gray-400">{{ _("Checked") }}: </span>{{ check.checked_at|human_date }}</td>
             </tr>
           {% endfor %}
         </tbody>

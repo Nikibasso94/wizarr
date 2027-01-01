@@ -194,7 +194,7 @@
                                                                     <span class="font-semibold">${fileName}</span>
                                                                 </p>
                                                                 <p class="text-xs text-gray-500 dark:text-gray-400">${fileSize}</p>
-                                                                ${!isValidType ? '<p class="text-xs text-red-600 dark:text-red-400 mt-1">Invalid file type</p>' : ''}
+                                                                ${!isValidType ? '<p class="text-xs text-red-600 dark:text-red-400 mt-1">' + {{ _("Invalid file type")|tojson }} + '</p>' : ''}
                                                             `;
 
                 // Update styling

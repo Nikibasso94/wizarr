@@ -58,7 +58,7 @@
 
         // Check WebAuthn availability
         if (!window.PublicKeyCredential || !navigator.credentials) {
-            alert('WebAuthn not supported in this browser');
+            alert({{ _("WebAuthn not supported in this browser")|tojson }});
             return;
         }
 

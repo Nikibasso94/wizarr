@@ -1,3 +1,4 @@
+from flask_babel import lazy_gettext as _l
 from flask_wtf import FlaskForm
 from wtforms import PasswordField, StringField
 from wtforms.validators import DataRequired, Email, EqualTo, Length, Regexp
@@ -14,7 +15,7 @@ from app.forms.validators import (
 
 class JoinForm(FlaskForm):
     username = StringField(
-        "Username",
+        _l("Username"),
         filters=[strip_filter],
         validators=[
             DataRequired(),
@@ -27,12 +28,12 @@ class JoinForm(FlaskForm):
         ],
     )
     email = StringField(
-        "Email",
+        _l("Email"),
         filters=[strip_filter],
         validators=[DataRequired(), Email()],
     )
     password = PasswordField(
-        "Password",
+        _l("Password"),
         validators=[
             DataRequired(),
             Length(min=8, message="Password must be at least 8 characters."),
@@ -43,14 +44,14 @@ class JoinForm(FlaskForm):
         ],
     )
     confirm_password = PasswordField(
-        "Confirm password",
+        _l("Confirm password"),
         validators=[
             DataRequired(),
             EqualTo("password", message="Passwords must match."),
         ],
     )
     code = StringField(
-        "Invite Code",
+        _l("Invite Code"),
         filters=[strip_filter],
         validators=[DataRequired(), Length(min=6, max=10)],
         render_kw={"minlength": 6, "maxlength": 10},

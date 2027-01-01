@@ -104,20 +104,20 @@
     </div>
     <div class="mt-4 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
       {% set show_range = start_index and end_index and total %}
-      <div>{% if show_range %}Showing {{ start_index }}-{{ end_index }} of {{ total }}{% endif %}</div>
+      <div>{% if show_range %}{{ _("Showing %(start)s-%(end)s of %(total)s", start=start_index, end=end_index, total=total) }}{% endif %}</div>
       {% if total_pages and total_pages > 1 %}
         <div class="flex items-center gap-2">
           <button class="px-2 py-1 rounded border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 disabled:opacity-40 disabled:cursor-not-allowed"
                   hx-get="/accepted-invites-card?page={{ page - 1 }}"
                   hx-target="#latestInvitesContainer"
                   hx-swap="innerHTML"
-                  {% if page <= 1 %}disabled{% endif %}>Prev</button>
-          <span>Page {{ page }} / {{ total_pages }}</span>
+                  {% if page <= 1 %}disabled{% endif %}>{{ _("Prev") }}</button>
+          <span>{{ _("Page %(page)s / %(pages)s", page=page, pages=total_pages) }}</span>
           <button class="px-2 py-1 rounded border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 disabled:opacity-40 disabled:cursor-not-allowed"
                   hx-get="/accepted-invites-card?page={{ page + 1 }}"
                   hx-target="#latestInvitesContainer"
                   hx-swap="innerHTML"
-                  {% if page >= total_pages %}disabled{% endif %}>Next</button>
+                  {% if page >= total_pages %}disabled{% endif %}>{{ _("Next") }}</button>
         </div>
       {% endif %}
     </div>

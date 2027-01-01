@@ -74,7 +74,7 @@
           <div class="absolute bottom-2 right-2 w-4 h-8 flex items-end justify-end">
             <button onclick="document.getElementById('tech-overlay-{{ session.session_id }}').classList.remove('hidden')"
                     class="w-4 h-4 flex items-center justify-center text-white/90 hover:text-white transition-all duration-200 hover:scale-110 drop-shadow-xs/90"
-                    title="View Details">
+                    title="{{ _('View Details') }}">
               <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
               </svg>
@@ -108,11 +108,11 @@
                              bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100
                            {% endif %}">
                 {% if is_transcoding %}
-                  Transcode
+                  {{ _("Transcode") }}
                 {% elif direct_play %}
-                  Direct Play
+                  {{ _("Direct Play") }}
                 {% else %}
-                  Direct Stream
+                  {{ _("Direct Stream") }}
                 {% endif %}
               </span>
             </div>
@@ -183,27 +183,27 @@
                 <!-- Media Information -->
                 <div class="space-y-2">
                   <div class="flex justify-between">
-                    <span class="text-gray-600 dark:text-gray-400">Title:</span>
+                    <span class="text-gray-600 dark:text-gray-400">{{ _("Title:") }}</span>
                     <span class="text-gray-900 dark:text-white text-right">{{ session.media_title }}</span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-gray-600 dark:text-gray-400">User:</span>
+                    <span class="text-gray-600 dark:text-gray-400">{{ _("User:") }}</span>
                     <span class="text-gray-900 dark:text-white">{{ session.user_name }}</span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-gray-600 dark:text-gray-400">Client:</span>
+                    <span class="text-gray-600 dark:text-gray-400">{{ _("Client:") }}</span>
                     <span class="text-gray-900 dark:text-white">{{ session.client }}</span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-gray-600 dark:text-gray-400">Device:</span>
+                    <span class="text-gray-600 dark:text-gray-400">{{ _("Device:") }}</span>
                     <span class="text-gray-900 dark:text-white">{{ session.device_name }}</span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-gray-600 dark:text-gray-400">Server:</span>
+                    <span class="text-gray-600 dark:text-gray-400">{{ _("Server:") }}</span>
                     <span class="text-gray-900 dark:text-white">{{ session.server_name }}</span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-gray-600 dark:text-gray-400">State:</span>
+                    <span class="text-gray-600 dark:text-gray-400">{{ _("State:") }}</span>
                     <span class="text-gray-900 dark:text-white capitalize">{{ session.state }}</span>
                   </div>
                 </div>
@@ -214,37 +214,37 @@
                   <div class="space-y-2">
                     {% if session.audio_codec %}
                       <div class="flex justify-between">
-                        <span class="text-gray-600 dark:text-gray-400">Audio Codec:</span>
+                        <span class="text-gray-600 dark:text-gray-400">{{ _("Audio Codec:") }}</span>
                         <span class="text-gray-900 dark:text-white">{{ session.audio_codec }}</span>
                       </div>
                     {% endif %}
                     {% if session.bitrate_kbps %}
                       <div class="flex justify-between">
-                        <span class="text-gray-600 dark:text-gray-400">Bitrate:</span>
+                        <span class="text-gray-600 dark:text-gray-400">{{ _("Bitrate:") }}</span>
                         <span class="text-gray-900 dark:text-white">{{ session.bitrate_kbps }} kbps</span>
                       </div>
                     {% endif %}
                     {% if session.audio_format %}
                       <div class="flex justify-between">
-                        <span class="text-gray-600 dark:text-gray-400">Format:</span>
+                        <span class="text-gray-600 dark:text-gray-400">{{ _("Format:") }}</span>
                         <span class="text-gray-900 dark:text-white">{{ session.audio_format }}</span>
                       </div>
                     {% endif %}
                     {% if session.file_size_mb %}
                       <div class="flex justify-between">
-                        <span class="text-gray-600 dark:text-gray-400">File Size:</span>
+                        <span class="text-gray-600 dark:text-gray-400">{{ _("File Size:") }}</span>
                         <span class="text-gray-900 dark:text-white">{{ session.file_size_mb }} MB</span>
                       </div>
                     {% endif %}
                     {% if session.audio_file_count and session.audio_file_count > 1 %}
                       <div class="flex justify-between">
-                        <span class="text-gray-600 dark:text-gray-400">Files:</span>
-                        <span class="text-gray-900 dark:text-white">{{ session.current_file_index + 1 }} of {{ session.audio_file_count }}</span>
+                        <span class="text-gray-600 dark:text-gray-400">{{ _("Files:") }}</span>
+                        <span class="text-gray-900 dark:text-white">{{ _("%(current)s of %(total)s", current=session.current_file_index + 1, total=session.audio_file_count) }}</span>
                       </div>
                     {% endif %}
                     {% if session.current_file and session.audio_file_count > 1 %}
                       <div class="flex justify-between">
-                        <span class="text-gray-600 dark:text-gray-400">Current File:</span>
+                        <span class="text-gray-600 dark:text-gray-400">{{ _("Current File:") }}</span>
                         <span class="text-gray-900 dark:text-white text-right break-all">{{ session.current_file }}</span>
                       </div>
                     {% endif %}
@@ -253,36 +253,36 @@
                   <!-- Video/other media details -->
                   <div class="space-y-2">
                     <div class="flex justify-between">
-                      <span class="text-gray-600 dark:text-gray-400">Video Codec:</span>
+                      <span class="text-gray-600 dark:text-gray-400">{{ _("Video Codec:") }}</span>
                       <span class="text-gray-900 dark:text-white">{{ session.transcoding_info.video_codec or '-' }}</span>
                     </div>
                     <div class="flex justify-between">
-                      <span class="text-gray-600 dark:text-gray-400">Audio Codec:</span>
+                      <span class="text-gray-600 dark:text-gray-400">{{ _("Audio Codec:") }}</span>
                       <span class="text-gray-900 dark:text-white">{{ session.transcoding_info.audio_codec or '-' }}</span>
                     </div>
                     <div class="flex justify-between">
-                      <span class="text-gray-600 dark:text-gray-400">Resolution:</span>
+                      <span class="text-gray-600 dark:text-gray-400">{{ _("Resolution:") }}</span>
                       <span class="text-gray-900 dark:text-white">{{ session.transcoding_info.video_resolution or '-' }}</span>
                     </div>
                     <div class="flex justify-between">
-                      <span class="text-gray-600 dark:text-gray-400">Container:</span>
+                      <span class="text-gray-600 dark:text-gray-400">{{ _("Container:") }}</span>
                       <span class="text-gray-900 dark:text-white">{{ session.transcoding_info.container or '-' }}</span>
                     </div>
                     <div class="flex justify-between">
-                      <span class="text-gray-600 dark:text-gray-400">Stream Type:</span>
+                      <span class="text-gray-600 dark:text-gray-400">{{ _("Stream Type:") }}</span>
                       <span class="text-gray-900 dark:text-white">
                         {% if is_transcoding %}
-                          Transcoding
+                          {{ _("Transcoding") }}
                         {% elif direct_play %}
-                          Direct Play
+                          {{ _("Direct Play") }}
                         {% else %}
-                          Direct Stream
+                          {{ _("Direct Stream") }}
                         {% endif %}
                       </span>
                     </div>
                     {% if session.transcoding_info.is_transcoding and session.transcoding_info.transcoding_speed %}
                       <div class="flex justify-between">
-                        <span class="text-gray-600 dark:text-gray-400">Transcoding Speed:</span>
+                        <span class="text-gray-600 dark:text-gray-400">{{ _("Transcoding Speed:") }}</span>
                         <span class="text-gray-900 dark:text-white">{{ "%.1f"|format(session.transcoding_info.transcoding_speed) }}x</span>
                       </div>
                     {% endif %}
@@ -292,22 +292,22 @@
                 <!-- Session Information -->
                 <div class="space-y-2">
                   <div class="flex justify-between">
-                    <span class="text-gray-600 dark:text-gray-400">Session ID:</span>
+                    <span class="text-gray-600 dark:text-gray-400">{{ _("Session ID:") }}</span>
                     <span class="text-gray-900 dark:text-white font-mono text-xs">{{ session.session_id }}</span>
                   </div>
                   {% if position and duration %}
                     <div class="flex justify-between">
-                      <span class="text-gray-600 dark:text-gray-400">Progress:</span>
+                      <span class="text-gray-600 dark:text-gray-400">{{ _("Progress:") }}</span>
                       <span class="text-gray-900 dark:text-white">{{ progress_percent }}%</span>
                     </div>
                     <div class="flex justify-between">
-                      <span class="text-gray-600 dark:text-gray-400">Position:</span>
+                      <span class="text-gray-600 dark:text-gray-400">{{ _("Position:") }}</span>
                       <span class="text-gray-900 dark:text-white">{{ (position // 60000) }}:
                         {% if ((position // 1000) % 60) < 10 %}0{% endif %}
                       {{ (position // 1000) % 60 }}</span>
                     </div>
                     <div class="flex justify-between">
-                      <span class="text-gray-600 dark:text-gray-400">Duration:</span>
+                      <span class="text-gray-600 dark:text-gray-400">{{ _("Duration:") }}</span>
                       <span class="text-gray-900 dark:text-white">{{ (duration // 60000) }}:
                         {% if ((duration // 1000) % 60) < 10 %}0{% endif %}
                       {{ (duration // 1000) % 60 }}</span>

@@ -17,7 +17,7 @@
                for="uid{{ user.id }}"
                data-user-id="{{ user.id }}">
           <!-- Card content -->
-          <div class="p-6 h-full">
+          <div class="p-4 sm:p-6 h-full">
             <div class="flex flex-col h-full">
               <!-- User Header -->
               <div class="flex items-start justify-between">
@@ -169,9 +169,9 @@
                 {% endif %}
               </div>
               <!-- Permissions & Actions -->
-              <div class="flex items-center justify-between mt-auto pt-4"
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-4"
                    onclick="event.stopPropagation()">
-                <div class="flex items-center space-x-3">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
                   <!-- User disabled indicator -->
                   {% set card_accs = user.accounts if user.accounts is defined else [user] %}
                   {% set disabled_accs = card_accs|selectattr("is_disabled")|list %}
@@ -185,7 +185,7 @@
                               hx-swap="none"
                               hx-disabled-elt="this"
                               title="{{ _('Enable this account again on its server') }}"
-                              class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-primary hover:bg-primary_hover disabled:opacity-60">
+                              class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-primary hover:bg-primary_hover disabled:opacity-60 whitespace-nowrap">
                         {{ _("Enable") }}{% if card_accs|length > 1 and acct.server %} ({{ acct.server.name }}){% endif %}
                       </button>
                       <span id="enable-error-{{ acct.id }}"
@@ -222,7 +222,7 @@
                     {% endif %}
                   {% endif %}
                 </div>
-                <div class="flex items-center space-x-2">
+                <div class="flex items-center gap-2 ml-auto shrink-0">
                   <!-- View details -->
                   <button class="h-8 w-8 p-0 inline-flex items-center justify-center text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 rounded-md hover:bg-gray-100/50 dark:hover:bg-gray-700/50 transition-colors"
                           hx-get="/user/{{ user.id }}/details"

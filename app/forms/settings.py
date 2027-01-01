@@ -7,7 +7,7 @@ from wtforms.validators import URL, DataRequired, Optional
 
 class SettingsForm(FlaskForm):
     server_type = SelectField(
-        str(_l("Server Type")),
+        _l("Server Type"),
         choices=[
             ("plex", "Plex"),
             ("jellyfin", "Jellyfin"),
@@ -20,30 +20,28 @@ class SettingsForm(FlaskForm):
         ],
         validators=[DataRequired()],
     )
-    server_name = StringField(str(_l("Server Name")), validators=[DataRequired()])
-    server_url = StringField(str(_l("Server URL")), validators=[DataRequired()])
-    api_key = StringField(str(_l("API Key")), validators=[Optional()])
-    server_username = StringField(str(_l("RomM Username")), validators=[Optional()])
-    server_password = StringField(str(_l("RomM Password")), validators=[Optional()])
-    libraries = StringField(str(_l("Libraries")), validators=[Optional()])
+    server_name = StringField(_l("Server Name"), validators=[DataRequired()])
+    server_url = StringField(_l("Server URL"), validators=[DataRequired()])
+    api_key = StringField(_l("API Key"), validators=[Optional()])
+    server_username = StringField(_l("RomM Username"), validators=[Optional()])
+    server_password = StringField(_l("RomM Password"), validators=[Optional()])
+    libraries = StringField(_l("Libraries"), validators=[Optional()])
     allow_downloads = BooleanField(
-        str(_l("Allow Downloads")), default=False, validators=[Optional()]
+        _l("Allow Downloads"), default=False, validators=[Optional()]
     )
     allow_live_tv = BooleanField(
-        str(_l("Allow Live TV")), default=False, validators=[Optional()]
+        _l("Allow Live TV"), default=False, validators=[Optional()]
     )
-    overseerr_url = StringField(
-        str(_l("Seerr/Ombi URL")), validators=[Optional(), URL()]
-    )
-    ombi_api_key = StringField(str(_l("Ombi API Key")), validators=[Optional()])
-    discord_id = StringField(str(_l("Discord ID")), validators=[Optional()])
-    external_url = StringField(str(_l("External URL")), validators=[Optional()])
+    overseerr_url = StringField(_l("Seerr/Ombi URL"), validators=[Optional(), URL()])
+    ombi_api_key = StringField(_l("Ombi API Key"), validators=[Optional()])
+    discord_id = StringField(_l("Discord ID"), validators=[Optional()])
+    external_url = StringField(_l("External URL"), validators=[Optional()])
 
     # Universal download and live TV options (no longer server-specific)
 
     # Audiobookshelf specific
     allow_downloads_audiobookshelf = BooleanField(
-        str(_l("Allow Downloads")), default=True, validators=[Optional()]
+        _l("Allow Downloads"), default=True, validators=[Optional()]
     )
 
     def __init__(self, install_mode: bool = False, *args, **kwargs):
