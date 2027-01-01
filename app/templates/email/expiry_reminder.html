@@ -22,13 +22,13 @@
               <td style="font-size:20px;
                          font-weight:bold;
                          color:#111827;
-                         padding-bottom:16px">Your access is expiring soon</td>
+                         padding-bottom:16px">{{ _("Your access is expiring soon") }}</td>
             </tr>
             <tr>
               <td style="font-size:14px;
                          color:#374151;
                          line-height:1.5;
-                         padding-bottom:8px">Hi {{ user.username }},</td>
+                         padding-bottom:8px">{{ _("Hi %(name)s,", name=user.username) }}</td>
             </tr>
             <tr>
               <td style="font-size:14px;
@@ -36,11 +36,11 @@
                          line-height:1.5;
                          padding-bottom:24px">
                 {% if days_left == 1 %}
-                  Your access expires in 1 day.
+                  {{ _("Your access expires in 1 day.") }}
                 {% else %}
-                  Your access expires in {{ days_left }} days.
+                  {{ _("Your access expires in %(days)d days.", days=days_left) }}
                 {% endif %}
-                Please contact your administrator if you'd like to keep your access active.
+                {{ _("Please contact your administrator if you'd like to keep your access active.") }}
               </td>
             </tr>
           </table>

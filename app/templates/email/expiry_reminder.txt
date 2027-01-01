@@ -1,8 +1,8 @@
-Hi {{ user.username }},
+{{ _("Hi %(name)s,", name=user.username) }}
 
 {% if days_left == 1 -%}
-Your access expires in 1 day.
+{{ _("Your access expires in 1 day.") }}
 {%- else -%}
-Your access expires in {{ days_left }} days.
+{{ _("Your access expires in %(days)d days.", days=days_left) }}
 {%- endif %}
-Please contact your administrator if you'd like to keep your access active.
+{{ _("Please contact your administrator if you'd like to keep your access active.") }}

@@ -5,6 +5,7 @@ from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 
 from flask import render_template
+from flask_babel import gettext as _
 
 from app.models import EmailLog, SMTPConfiguration, User
 from app.services.ldap.encryption import decrypt_credential
@@ -114,7 +115,7 @@ def send_email(
 def send_invite_email(to_email: str, invite_link: str, invite_code: str) -> None:
     html = render_template("email/invite.html", link=invite_link, code=invite_code)
     text = render_template("email/invite.txt", link=invite_link, code=invite_code)
-    send_email(to_email, "You've been invited", html, text, kind="invite")
+    send_email(to_email, _("You've been invited"), html, text, kind="invite")
 
 
 def send_expiry_reminder_email(
@@ -150,7 +151,7 @@ def send_expiry_reminder_email(
             extra={"days_left": str(days_left), "services": services},
         )
     else:
-        subject = "Your access is expiring soon"
+        subject = _("Your access is expiring soon")
         html = render_template(
             "email/expiry_reminder.html", user=user, days_left=days_left
         )
