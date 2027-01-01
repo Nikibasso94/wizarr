@@ -108,13 +108,13 @@
                 if (!successful) {
                     console.warn('Fallback copy failed');
                     // Last resort: show alert with text to copy manually
-                    alert('Please copy this link manually:\n\n' + text);
+                    alert({{ _("Please copy this link manually:")|tojson }} + '\n\n' + text);
                 }
             } catch (err) {
                 console.error('All copy methods failed:', err);
                 if (callback) callback(false);
                 // Last resort: show alert with text to copy manually
-                alert('Please copy this link manually:\n\n' + text);
+                alert({{ _("Please copy this link manually:")|tojson }} + '\n\n' + text);
             } finally {
                 document.body.removeChild(textarea);
             }

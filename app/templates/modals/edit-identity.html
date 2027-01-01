@@ -21,7 +21,7 @@
                    viewBox="0 0 14 14">
                 <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
               </svg>
-              <span class="sr-only">Close modal</span>
+              <span class="sr-only">{{ _("Close modal") }}</span>
             </button>
           </div>
           <!-- The response body is empty. Its HX-Trigger header closes the modal
@@ -37,7 +37,7 @@
                      name="nickname"
                      value="{{ identity.nickname or '' }}"
                      class="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
-                     placeholder="Enter nickname">
+                     placeholder="{{ _('Enter nickname') }}">
             </div>
             <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 dark:bg-gray-800">
               <button type="submit"

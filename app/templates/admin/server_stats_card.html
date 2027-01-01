@@ -52,8 +52,8 @@
                 </div>
               </div>
               <div class="text-right">
-                <div class="text-sm font-medium text-gray-900 dark:text-white">{{ server.libraries }} items</div>
-                <div class="text-xs text-gray-500 dark:text-gray-400">{{ server.users }} users · {{ server.active }} active</div>
+                <div class="text-sm font-medium text-gray-900 dark:text-white">{{ _("%(num)s items", num=server.libraries) }}</div>
+                <div class="text-xs text-gray-500 dark:text-gray-400">{{ _("%(users)s users · %(active)s active", users=server.users, active=server.active) }}</div>
               </div>
             </div>
           {% endfor %}

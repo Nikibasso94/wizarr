@@ -4,7 +4,7 @@
 <input type="hidden" name="library_picker_used" value="1">
 {% if servers|length > 1 %}
   <div class="mb-2 text-xs text-gray-500 dark:text-gray-400">
-    Libraries are grouped by server. Each library can be selected independently.
+    {{ _("Libraries are grouped by server. Each library can be selected independently.") }}
   </div>
 {% endif %}
 {% for srv in servers %}

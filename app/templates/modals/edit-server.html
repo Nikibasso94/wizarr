@@ -33,7 +33,7 @@
                 hx-swap="innerHTML">
             <div>
               <label for="server_name"
-                     class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Name</label>
+                     class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ _("Name") }}</label>
               <input type="text"
                      name="server_name"
                      id="server_name"
@@ -43,7 +43,7 @@
             </div>
             <div>
               <label for="server_type"
-                     class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Server Type</label>
+                     class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ _("Server Type") }}</label>
               <select name="server_type"
                       id="server_type"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
@@ -55,7 +55,7 @@
             </div>
             <div>
               <label for="server_url"
-                     class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">URL (Internal)</label>
+                     class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ _("URL (Internal)") }}</label>
               <input type="text"
                      name="server_url"
                      id="server_url"
@@ -66,7 +66,7 @@
             <div>
               <label for="external_url"
                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
-                External URL (Optional)
+                {{ _("External URL (Optional)") }}
               </label>
               <input type="text"
                      name="external_url"
@@ -76,7 +76,7 @@
             </div>
             <div id="api-key-div">
               <label for="api_key"
-                     class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">API Key</label>
+                     class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ _("API Key") }}</label>
               <input type="text"
                      name="api_key"
                      id="api_key"
@@ -86,7 +86,7 @@
             <div id="romm-options" style="display:none;">
               <div>
                 <label for="server_username"
-                       class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">RomM Username</label>
+                       class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ _("RomM Username") }}</label>
                 <input type="text"
                        name="server_username"
                        id="server_username"
@@ -96,7 +96,7 @@
               </div>
               <div>
                 <label for="server_password"
-                       class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">RomM Password</label>
+                       class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ _("RomM Password") }}</label>
                 {# Do not echo the password back into the page. #}
                 <input type="password"
                        name="server_password"
@@ -115,7 +115,7 @@
                          class="sr-only peer">
                   <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary dark:peer-focus:ring-primary rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary dark:peer-checked:bg-primary">
                   </div>
-                  <span class="ms-3 text-sm font-medium text-gray-900 dark:text-gray-300">Allow Downloads</span>
+                  <span class="ms-3 text-sm font-medium text-gray-900 dark:text-gray-300">{{ _("Allow Downloads") }}</span>
                 </label>
               </div>
               <div id="allow-live-tv-option-edit" class="mt-2">
@@ -128,7 +128,7 @@
                          class="sr-only peer">
                   <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary dark:peer-focus:ring-primary rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary dark:peer-checked:bg-primary">
                   </div>
-                  <span class="ms-3 text-sm font-medium text-gray-900 dark:text-gray-300">Allow Live TV</span>
+                  <span class="ms-3 text-sm font-medium text-gray-900 dark:text-gray-300">{{ _("Allow Live TV") }}</span>
                 </label>
               </div>
               <div id="allow-mobile-uploads-option-edit" class="mt-2">
@@ -141,7 +141,7 @@
                          class="sr-only peer">
                   <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary dark:peer-focus:ring-primary rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary dark:peer-checked:bg-primary">
                   </div>
-                  <span class="ms-3 text-sm font-medium text-gray-900 dark:text-gray-300">Allow Mobile Uploads</span>
+                  <span class="ms-3 text-sm font-medium text-gray-900 dark:text-gray-300">{{ _("Allow Mobile Uploads") }}</span>
                 </label>
               </div>
               <div id="hide-users-from-login-option-edit" class="mt-2">
@@ -170,7 +170,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
                   </path>
                 </svg>
-                Scan Libraries
+                {{ _("Scan Libraries") }}
               </button>
               <span id="scan-indicator-edit"
                     class="htmx-indicator text-sm text-gray-500 ml-2">
@@ -182,7 +182,7 @@
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
                   </path>
                 </svg>
-                Scanning...
+                {{ _("Scanning...") }}
               </span>
               <div id="libraries" class="space-y-2 mt-2">
                 {% set libs = server.libraries|sort(attribute='name') %}

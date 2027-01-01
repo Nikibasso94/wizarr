@@ -2,7 +2,7 @@
   {% if error %}
     <div class="text-center py-4">
       <div class="text-red-500 dark:text-red-400">
-        <span class="mr-2">⚠️</span>Error loading expiring users: {{ error }}
+        <span class="mr-2">⚠️</span>{{ _("Error loading expiring users: %(error)s", error=error) }}
       </div>
     </div>
   {% elif expiring_users %}
@@ -32,7 +32,7 @@
                 {% endif %}
               </div>
               <div class="text-xs text-gray-500 dark:text-gray-400">
-                Expires {{ item.user.expires|local_date("%Y-%m-%d %H:%M") if item.user.expires else 'Never' }}
+                {{ _("Expires %(date)s", date=(item.user.expires|local_date("%Y-%m-%d %H:%M") if item.user.expires else _("Never"))) }}
               </div>
             </div>
           </div>
@@ -52,26 +52,21 @@
                            bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300
                          {% else %}
                            bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300
-                         {% endif %}">
-              {{ item.days_left|int }} day
-              {% if item.days_left != 1 %}s{% endif %}
-            </span>
+                         {% endif %}">{{ ngettext("%(num)d day", "%(num)d days", item.days_left|int) }}</span>
           </div>
         </div>
       {% endfor %}
     </div>
     <!-- Summary info -->
     <div class="mt-3 text-xs text-gray-500 dark:text-gray-400 text-center">
-      {{ expiring_users|length }} user
-      {% if expiring_users|length != 1 %}s{% endif %}
-      expiring within the next week
+      {{ ngettext("%(num)d user expiring within the next week", "%(num)d users expiring within the next week", expiring_users|length) }}
     </div>
   {% else %}
     <div class="text-center py-8">
       <div class="text-gray-500 dark:text-gray-400">
         <span class="text-2xl mb-2 block">🎉</span>
-        <p class="mb-2">No users expiring soon</p>
-        <p class="text-sm">Users expiring within the next week will appear here</p>
+        <p class="mb-2">{{ _("No users expiring soon") }}</p>
+        <p class="text-sm">{{ _("Users expiring within the next week will appear here") }}</p>
       </div>
     </div>
   {% endif %}

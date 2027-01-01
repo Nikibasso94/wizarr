@@ -77,7 +77,7 @@ class LDAPSettingsForm(FlaskForm):
         render_kw={"placeholder": "inetOrgPerson"},
     )
     user_sync_filter = StringField(
-        str(_l("User Sync Filter")),
+        _l("User Sync Filter"),
         filters=[strip_filter],
         validators=[Optional(), _valid_ldap_filter],
         render_kw={"placeholder": "(memberOf=cn=users,ou=groups,dc=example,dc=com)"},

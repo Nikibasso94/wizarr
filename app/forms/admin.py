@@ -40,11 +40,11 @@ _password_validators = [
 
 class AdminCreateForm(FlaskForm):
     username = StringField(
-        str(_l("Username")), filters=[strip_filter], validators=_username_validators
+        _l("Username"), filters=[strip_filter], validators=_username_validators
     )
-    password = PasswordField(str(_l("Password")), validators=_password_validators)
+    password = PasswordField(_l("Password"), validators=_password_validators)
     confirm = PasswordField(
-        str(_l("Confirm password")),
+        _l("Confirm password"),
         validators=[
             DataRequired(),
             EqualTo("password", message=str(_l("Passwords must match."))),
@@ -54,15 +54,15 @@ class AdminCreateForm(FlaskForm):
 
 class AdminUpdateForm(FlaskForm):
     username = StringField(
-        str(_l("Username")), filters=[strip_filter], validators=_username_validators
+        _l("Username"), filters=[strip_filter], validators=_username_validators
     )
 
     # New password can be left blank (unchanged)
     password = PasswordField(
-        str(_l("New Password")), validators=[Optional(), *_password_validators[1:]]
+        _l("New Password"), validators=[Optional(), *_password_validators[1:]]
     )
     confirm = PasswordField(
-        str(_l("Confirm password")),
+        _l("Confirm password"),
         validators=[
             Optional(),
             EqualTo("password", message=str(_l("Passwords must match."))),

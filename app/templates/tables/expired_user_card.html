@@ -16,18 +16,18 @@
         </div>
         <!-- User details -->
         <div>
-          <div class="text-sm font-medium text-gray-900 dark:text-white">{{ user.username or 'Unknown User' }}</div>
+          <div class="text-sm font-medium text-gray-900 dark:text-white">{{ user.username or _("Unknown User") }}</div>
           <div class="text-xs text-gray-500 dark:text-gray-400">
             {% if user.email %}{{ user.email }}{% endif %}
             {% if user.invitation_code %}
               {% if user.email %}•{% endif %}
-              Invitation: {{ user.invitation_code }}
+              {{ _("Invitation: %(code)s", code=user.invitation_code) }}
             {% endif %}
           </div>
           <div class="text-xs text-gray-500 dark:text-gray-400">
-            Expired: {{ user.expired_at|local_date("%Y-%m-%d %H:%M") if user.expired_at else 'Unknown' }}
+            {{ _("Expired: %(date)s", date=(user.expired_at|local_date("%Y-%m-%d %H:%M") if user.expired_at else _("Unknown"))) }}
             {% if user.deleted_at %}
-              • Deleted: {{ user.deleted_at|local_date("%Y-%m-%d %H:%M") }}
+              • {{ _("Deleted: %(date)s", date=user.deleted_at|local_date("%Y-%m-%d %H:%M")) }}
             {% endif %}
           </div>
         </div>
@@ -42,7 +42,7 @@
         {% endif %}
         <!-- Status badge -->
         <span class="inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">
-          Deleted
+          {{ _("Deleted") }}
         </span>
       </div>
     </div>
@@ -67,7 +67,7 @@
     {% if error %}
       <div class="text-center py-8">
         <div class="text-red-500 dark:text-red-400">
-          <span class="mr-2">⚠️</span>Error loading expired users: {{ error }}
+          <span class="mr-2">⚠️</span>{{ _("Error loading expired users: %(error)s", error=error) }}
         </div>
       </div>
     {% elif expired_users %}
@@ -79,19 +79,17 @@
       <!-- Summary footer -->
       <div class="mt-4 pt-3 border-t border-gray-200 dark:border-gray-600">
         <div class="text-xs text-gray-500 dark:text-gray-400 text-center">
-          {{ total }} expired user
-          {% if total != 1 %}s{% endif %}
-          total
-          {% if total > 10 %}- scroll to view all{% endif %}
-          <span class="hidden sm:inline">• Users are automatically deleted when their access expires</span>
+          {{ ngettext("%(num)d expired user total", "%(num)d expired users total", total) }}
+          {% if total > 10 %}- {{ _("scroll to view all") }}{% endif %}
+          <span class="hidden sm:inline">• {{ _("Users are automatically deleted when their access expires") }}</span>
         </div>
       </div>
     {% else %}
       <div class="text-center py-12">
         <div class="text-gray-500 dark:text-gray-400">
           <span class="text-4xl mb-4 block">🎉</span>
-          <h4 class="text-lg font-medium mb-2">No expired users found</h4>
-          <p class="text-sm">Users deleted due to expiry will appear here for historical tracking</p>
+          <h4 class="text-lg font-medium mb-2">{{ _("No expired users found") }}</h4>
+          <p class="text-sm">{{ _("Users deleted due to expiry will appear here for historical tracking") }}</p>
         </div>
       </div>
     {% endif %}

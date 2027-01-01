@@ -41,25 +41,24 @@
                 hx-swap="innerHTML">
             <div>
               <label for="name"
-                     class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Name</label>
+                     class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ _("Name") }}</label>
               <input type="text"
                      name="name"
                      id="name"
-                     placeholder='e.g. "My Agent"'
+                     placeholder='{{ _("e.g. \"My Agent\"") }}'
                      class="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                      required>
             </div>
             <div>
               <label for="notification_service"
                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
-                Notification
-                Service
+                {{ _("Notification Service") }}
               </label>
               <select name="notification_service"
                       id="notification_service"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                       onchange="toggleService(this.value)">
-                <option selected>Choose a service</option>
+                <option selected>{{ _("Choose a service") }}</option>
                 <option value="apprise">Apprise</option>
                 <option value="discord">Discord</option>
                 <option value="notifiarr">Notifiarr</option>

@@ -1,24 +1,25 @@
+from flask_babel import lazy_gettext as _l
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, SelectField, StringField
 from wtforms.validators import DataRequired, Optional
 
 
 class GeneralSettingsForm(FlaskForm):
-    server_name = StringField("Display Name", validators=[DataRequired()])
+    server_name = StringField(_l("Display Name"), validators=[DataRequired()])
     wizard_acl_enabled = BooleanField(
-        "Protect Wizard Access", default=True, validators=[Optional()]
+        _l("Protect Wizard Access"), default=True, validators=[Optional()]
     )
     expiry_action = SelectField(
-        "Expiry Action",
+        _l("Expiry Action"),
         choices=[
-            ("delete", "Delete User"),
-            ("disable", "Disable User (if supported)"),
+            ("delete", _l("Delete User")),
+            ("disable", _l("Disable User (if supported)")),
         ],
         default="delete",
         validators=[DataRequired()],
     )
     cinema_posters_source = SelectField(
-        "Join Page Posters",
+        _l("Join Page Posters"),
         choices=[],
         default="",
         validators=[Optional()],
@@ -29,8 +30,8 @@ class GeneralSettingsForm(FlaskForm):
         from app.models import MediaServer
 
         self.cinema_posters_source.choices = [
-            ("", "First server (default)"),
-            ("invite", "The server the invite is for"),
+            ("", _l("First server (default)")),
+            ("invite", _l("The server the invite is for")),
         ] + [
             (str(server.id), server.name)
             for server in MediaServer.query.order_by(MediaServer.name).all()

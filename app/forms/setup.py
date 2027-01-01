@@ -1,3 +1,4 @@
+from flask_babel import lazy_gettext as _l
 from flask_wtf import FlaskForm
 from wtforms import PasswordField, StringField
 from wtforms.validators import DataRequired, EqualTo, Length, Regexp
@@ -14,7 +15,7 @@ from app.forms.validators import (
 
 class AdminAccountForm(FlaskForm):
     username = StringField(
-        "Username",
+        _l("Username"),
         validators=[
             DataRequired(),
             Length(
@@ -27,7 +28,7 @@ class AdminAccountForm(FlaskForm):
         filters=[strip_filter],
     )
     password = PasswordField(
-        "Password",
+        _l("Password"),
         validators=[
             DataRequired(),
             Length(min=8, message="Password must be at least 8 characters."),
@@ -38,7 +39,7 @@ class AdminAccountForm(FlaskForm):
         ],
     )
     confirm = PasswordField(
-        "Confirm password",
+        _l("Confirm password"),
         validators=[
             DataRequired(),
             EqualTo("password", message="Passwords must match."),
